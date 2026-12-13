@@ -1,0 +1,3535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#09090b">
+    <meta name="color-scheme" content="dark">
+
+    <title>AvaToch | Junior Windows Systems &amp; Automation Developer • 2nd-Year Network &amp; System Administration Student</title>
+
+    <meta name="description" content="AvaToch - Junior Windows Systems & Automation Developer. Network & System Administration student. Windows internals, native applications and automation.">
+    <meta property="og:title" content="AvaToch | Developer Portfolio">
+    <meta property="og:description" content="Windows Systems, Automation & Native Applications.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://avatoch.github.io/">
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23121215'/%3E%3Cpath d='M10 49L29 12H35L54 49H45L32 23L19 49Z' fill='%23f4f4f5'/%3E%3Cpath d='M28 42L32 34L36 42Z' fill='%23f4f4f5'/%3E%3C/svg%3E">
+
+    <style>
+        /* ========================================
+           DESIGN SYSTEM
+        ======================================== */
+
+        :root {
+            --bg: #09090b;
+            --surface: #121215;
+            --border: #27272a;
+            --muted: #71717a;
+            --secondary: #a1a1aa;
+            --text: #f4f4f5;
+
+            --line: rgba(255, 255, 255, 0.085);
+            --glass: rgba(18, 18, 21, 0.78);
+            --hover: rgba(255, 255, 255, 0.065);
+
+            --sans: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                    Arial, sans-serif;
+
+            --mono: "SFMono-Regular", Consolas, "Liberation Mono",
+                    monospace;
+
+            --ease: cubic-bezier(.22, 1, .36, 1);
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            min-height: 100%;
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: #27272a #09090b;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100svh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        body.locked {
+            overflow: hidden;
+        }
+
+        ::selection {
+            background: #f4f4f5;
+            color: #09090b;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 8px;
+        }
+
+        button,
+        input,
+        a {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button {
+            font: inherit;
+            color: inherit;
+            border: none;
+            background: none;
+            cursor: pointer;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button:focus-visible,
+        a:focus-visible,
+        input:focus-visible {
+            outline: 1px solid var(--text);
+            outline-offset: 5px;
+        }
+
+        svg {
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.65;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .svg-library {
+            position: absolute;
+            width: 0;
+            height: 0;
+            overflow: hidden;
+        }
+
+        /* ========================================
+           BACKGROUND
+        ======================================== */
+
+        #background {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .ambient-light {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+
+            background:
+                radial-gradient(
+                    ellipse at 50% 35%,
+                    rgba(255,255,255,.045),
+                    transparent 65%
+                ),
+                radial-gradient(
+                    ellipse at 50% 100%,
+                    rgba(255,255,255,.025),
+                    transparent 60%
+                );
+        }
+
+        .vignette {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background: radial-gradient(
+                ellipse at center,
+                transparent 35%,
+                rgba(0,0,0,.42) 100%
+            );
+        }
+
+        .noise {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            opacity: .035;
+
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='1' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* ========================================
+           ENTER SCREEN
+        ======================================== */
+
+        .intro {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: grid;
+            place-items: center;
+            width: 100%;
+            height: 100%;
+            background: rgba(9,9,11,.82);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition:
+                opacity .85s var(--ease),
+                visibility .85s,
+                backdrop-filter .85s var(--ease);
+        }
+
+        .intro.leaving {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            backdrop-filter: blur(0);
+        }
+
+        .intro-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 26px;
+            animation: introReveal 1.2s var(--ease) both;
+            transition: transform .8s var(--ease);
+        }
+
+        .intro.leaving .intro-content {
+            transform: scale(1.15);
+        }
+
+        .intro-emblem {
+            position: relative;
+            width: 106px;
+            height: 106px;
+            display: grid;
+            place-items: center;
+        }
+
+        .intro-emblem > svg {
+            width: 52px;
+            height: 52px;
+            filter: drop-shadow(0 0 20px rgba(255,255,255,.18));
+        }
+
+        .orbit {
+            position: absolute;
+            inset: 0;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%;
+            animation: rotate 14s linear infinite;
+        }
+
+        .orbit::after {
+            content: "";
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            top: -3px;
+            left: 50%;
+            background: var(--text);
+            box-shadow: 0 0 12px rgba(255,255,255,.7);
+        }
+
+        .orbit.second {
+            inset: -12px;
+            border-style: dashed;
+            border-color: rgba(255,255,255,.07);
+            animation-direction: reverse;
+            animation-duration: 30s;
+        }
+
+        .orbit.second::after {
+            display: none;
+        }
+
+        .intro-title {
+            font-size: 31px;
+            font-weight: 600;
+            letter-spacing: -1.5px;
+        }
+
+        .enter-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font: 11px var(--mono);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--secondary);
+            animation: pulse 2.8s ease-in-out infinite;
+        }
+
+        .enter-label::before,
+        .enter-label::after {
+            content: "";
+            width: 28px;
+            height: 1px;
+            background: #52525b;
+        }
+
+        .intro-audio {
+            position: absolute;
+            bottom: max(38px, env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            font: 10px var(--mono);
+            letter-spacing: 1px;
+            color: var(--muted);
+        }
+
+        .intro-audio .icon {
+            width: 15px;
+            height: 15px;
+        }
+
+        /* ========================================
+           TOP CONTROLS
+        ======================================== */
+
+        .topbar {
+            position: fixed;
+            top: 26px;
+            left: 32px;
+            right: 32px;
+            z-index: 20;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all .8s var(--ease);
+        }
+
+        body.entered .topbar {
+            opacity: 1;
+            transform: none;
+            transition-delay: .3s;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font: 11px var(--mono);
+            color: var(--muted);
+            letter-spacing: 1px;
+        }
+
+        .brand svg {
+            width: 24px;
+            height: 24px;
+            color: var(--text);
+        }
+
+        .brand-divider {
+            width: 1px;
+            height: 14px;
+            background: var(--border);
+        }
+
+        .language {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            padding: 4px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: rgba(18,18,21,.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .language button {
+            font: 11px var(--mono);
+            color: var(--muted);
+            letter-spacing: .5px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all .3s ease;
+        }
+
+        .language button:hover {
+            color: var(--text);
+        }
+
+        .language button.active {
+            color: var(--text);
+            background: rgba(255,255,255,.105);
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,.045);
+        }
+
+        /* ========================================
+           MAIN LAYOUT
+        ======================================== */
+
+        .page {
+            position: relative;
+            z-index: 5;
+            min-height: 100vh;
+            min-height: 100svh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 95px 24px 115px;
+            perspective: 1400px;
+        }
+
+        .card-wrap {
+            width: min(100%, 740px);
+            opacity: 0;
+            transform: translateY(35px) scale(.975);
+            transition:
+                opacity 1s var(--ease),
+                transform 1s var(--ease);
+        }
+
+        body.entered .card-wrap {
+            opacity: 1;
+            transform: none;
+            transition-delay: .18s;
+        }
+
+        .profile-card {
+            --mx: 50%;
+            --my: 0%;
+
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            border-radius: 30px;
+            padding: 36px;
+            border: 1px solid rgba(255,255,255,.105);
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(255,255,255,.026),
+                    transparent 50%
+                ),
+                var(--glass);
+
+            backdrop-filter: blur(32px) saturate(0%);
+            -webkit-backdrop-filter: blur(32px) saturate(0%);
+
+            box-shadow:
+                0 40px 100px rgba(0,0,0,.48),
+                0 10px 30px rgba(0,0,0,.25),
+                inset 0 1px 0 rgba(255,255,255,.035);
+
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .profile-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            opacity: 0;
+            pointer-events: none;
+            background: radial-gradient(
+                440px circle at var(--mx) var(--my),
+                rgba(255,255,255,.075),
+                transparent 75%
+            );
+            transition: opacity .5s ease;
+        }
+
+        .profile-card:hover::before {
+            opacity: 1;
+        }
+
+        .profile-card::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 15%;
+            right: 15%;
+            height: 1px;
+            pointer-events: none;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255,255,255,.25),
+                transparent
+            );
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+
+        body.entered .reveal {
+            animation: reveal .85s var(--ease) forwards;
+            animation-delay: var(--delay, .4s);
+        }
+
+        /* ========================================
+           PROFILE HEADER
+        ======================================== */
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .avatar {
+            position: relative;
+            width: 104px;
+            height: 104px;
+            flex-shrink: 0;
+            border-radius: 27px;
+            display: grid;
+            place-items: center;
+            background:
+                linear-gradient(
+                    145deg,
+                    #27272a,
+                    #121215 60%,
+                    #0d0d0f
+                );
+            border: 1px solid rgba(255,255,255,.13);
+            box-shadow:
+                0 12px 35px rgba(0,0,0,.35),
+                inset 0 1px 0 rgba(255,255,255,.08);
+            transition: transform .5s var(--ease);
+        }
+
+        .avatar:hover {
+            transform: translateY(-4px) rotate(-4deg);
+        }
+
+        .avatar::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            opacity: .22;
+            background-image:
+                linear-gradient(
+                    rgba(255,255,255,.08) 1px,
+                    transparent 1px
+                ),
+                linear-gradient(
+                    90deg,
+                    rgba(255,255,255,.08) 1px,
+                    transparent 1px
+                );
+            background-size: 12px 12px;
+            mask-image: linear-gradient(135deg, black, transparent);
+        }
+
+        .avatar-logo {
+            width: 62px;
+            height: 62px;
+            position: relative;
+            color: var(--text);
+            filter: drop-shadow(0 4px 12px rgba(255,255,255,.12));
+        }
+
+        .avatar-badge {
+            position: absolute;
+            bottom: -6px;
+            right: -6px;
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            background: #1c1c20;
+            border: 3px solid #141416;
+            border-radius: 10px;
+            color: #d4d4d8;
+        }
+
+        .avatar-badge .icon {
+            width: 15px;
+            height: 15px;
+        }
+
+        .identity {
+            min-width: 0;
+        }
+
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            font: 10px var(--mono);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 7px;
+        }
+
+        .eyebrow::before {
+            content: "";
+            width: 14px;
+            height: 1px;
+            background: var(--muted);
+        }
+
+        h1 {
+            font-size: clamp(36px, 6vw, 48px);
+            font-weight: 650;
+            line-height: 1.1;
+            letter-spacing: -2.6px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cursor {
+            width: 3px;
+            height: .78em;
+            background: #71717a;
+            border-radius: 1px;
+            animation: blink 1.3s step-end infinite;
+        }
+
+        .role {
+            margin-top: 10px;
+            color: #d4d4d8;
+            font-size: 14px;
+            line-height: 1.55;
+            font-weight: 450;
+        }
+
+        .education {
+            margin-top: 4px;
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
+            color: var(--secondary);
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .education .icon {
+            width: 16px;
+            height: 16px;
+            margin-top: 2px;
+            color: var(--muted);
+        }
+
+        .divider {
+            height: 1px;
+            margin: 28px 0;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255,255,255,.1) 10%,
+                rgba(255,255,255,.1) 90%,
+                transparent
+            );
+        }
+
+        /* ========================================
+           SECTION HEADERS
+        ======================================== */
+
+        .section + .section {
+            margin-top: 30px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 15px;
+        }
+
+        .section-heading h2 {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 15px;
+            font-weight: 550;
+            letter-spacing: -.25px;
+        }
+
+        .section-heading .icon {
+            width: 17px;
+            height: 17px;
+            color: var(--secondary);
+        }
+
+        .section-index {
+            font: 10px var(--mono);
+            letter-spacing: 1px;
+            color: var(--muted);
+        }
+
+        /* ========================================
+           TECHNOLOGY STACK
+        ======================================== */
+
+        .stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            list-style: none;
+        }
+
+        .tech {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: rgba(255,255,255,.024);
+            color: #bdbdc5;
+            font: 12px var(--mono);
+            line-height: 1.4;
+            cursor: default;
+            transition:
+                transform .32s var(--ease),
+                background .32s ease,
+                border-color .32s ease,
+                color .32s ease,
+                box-shadow .32s ease;
+        }
+
+        .tech .icon {
+            width: 15px;
+            height: 15px;
+            color: var(--muted);
+            transition: color .3s ease;
+        }
+
+        .tech:hover,
+        .tech:focus-visible {
+            transform: translateY(-3px);
+            color: var(--text);
+            background: rgba(255,255,255,.065);
+            border-color: rgba(255,255,255,.22);
+            box-shadow: 0 7px 16px rgba(0,0,0,.18);
+        }
+
+        .tech:hover .icon,
+        .tech:focus-visible .icon {
+            color: var(--text);
+        }
+
+        .tech:focus-visible {
+            outline: 1px solid #71717a;
+            outline-offset: 2px;
+        }
+
+        /* ========================================
+           PROJECT CARDS
+        ======================================== */
+
+        .projects {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .project {
+            --px: 50%;
+            --py: 50%;
+
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            min-height: 170px;
+            padding: 17px;
+            overflow: hidden;
+            border-radius: 17px;
+            background: rgba(255,255,255,.025);
+            border: 1px solid var(--line);
+            transition:
+                transform .4s var(--ease),
+                border-color .4s ease,
+                background .4s ease,
+                box-shadow .4s ease;
+        }
+
+        .project::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            background: radial-gradient(
+                150px circle at var(--px) var(--py),
+                rgba(255,255,255,.09),
+                transparent
+            );
+            transition: opacity .4s ease;
+        }
+
+        .project:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,.045);
+            border-color: rgba(255,255,255,.23);
+            box-shadow: 0 15px 30px rgba(0,0,0,.22);
+        }
+
+        .project:hover::before {
+            opacity: 1;
+        }
+
+        .project-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 18px;
+        }
+
+        .project-icon {
+            width: 39px;
+            height: 39px;
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(255,255,255,.09);
+            border-radius: 12px;
+            color: #d4d4d8;
+            background: rgba(255,255,255,.045);
+            transition:
+                background .3s ease,
+                color .3s ease,
+                transform .4s var(--ease);
+        }
+
+        .project-icon .icon {
+            width: 21px;
+            height: 21px;
+        }
+
+        .project:hover .project-icon {
+            color: #09090b;
+            background: #f4f4f5;
+            transform: scale(1.05);
+        }
+
+        .project-arrow {
+            width: 17px;
+            height: 17px;
+            color: var(--muted);
+            transition:
+                transform .4s var(--ease),
+                color .3s ease;
+        }
+
+        .project:hover .project-arrow {
+            transform: translate(3px, -3px);
+            color: var(--text);
+        }
+
+        .project h3 {
+            font-size: 17px;
+            letter-spacing: -.5px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .project p {
+            font-size: 12px;
+            line-height: 1.55;
+            color: var(--secondary);
+        }
+
+        .project-number {
+            position: absolute;
+            bottom: -14px;
+            right: 2px;
+            color: rgba(255,255,255,.022);
+            font: 600 76px var(--mono);
+            letter-spacing: -8px;
+            pointer-events: none;
+            transition: color .4s ease;
+        }
+
+        .project:hover .project-number {
+            color: rgba(255,255,255,.04);
+        }
+
+        /* ========================================
+           SOCIAL LINKS
+        ======================================== */
+
+        .contact-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .socials {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .social {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--line);
+            background: rgba(255,255,255,.025);
+            color: #a1a1aa;
+            transition:
+                transform .35s var(--ease),
+                color .3s,
+                background .3s,
+                border-color .3s;
+        }
+
+        .social .icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .social:not(.disabled):hover {
+            transform: translateY(-4px);
+            color: #09090b;
+            background: #f4f4f5;
+            border-color: #f4f4f5;
+        }
+
+        .social.disabled {
+            color: #52525b;
+            border-style: dashed;
+            cursor: not-allowed;
+            background: transparent;
+        }
+
+        .social::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + 10px);
+            transform: translate(-50%, 5px);
+            padding: 7px 10px;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            background: #1b1b1e;
+            color: #e4e4e7;
+            font: 10px var(--mono);
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: all .25s var(--ease);
+            z-index: 10;
+        }
+
+        .social:hover::after,
+        .social:focus-visible::after {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .contact-label {
+            font: 11px var(--mono);
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-align: right;
+        }
+
+        .contact-label .icon {
+            width: 15px;
+            height: 15px;
+        }
+
+        /* ========================================
+           FOOTER
+        ======================================== */
+
+        .footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 21px;
+            padding: 0 6px;
+            color: var(--muted);
+            font: 10px var(--mono);
+            letter-spacing: .3px;
+        }
+
+        .footer-code {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .footer-code .icon {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* ========================================
+           AUDIO PLAYER
+        ======================================== */
+
+        .player {
+            position: fixed;
+            bottom: 26px;
+            left: 30px;
+            z-index: 25;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 10px 15px 10px 10px;
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 18px;
+            background: rgba(18,18,21,.85);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            box-shadow: 0 10px 35px rgba(0,0,0,.3);
+            opacity: 0;
+            transform: translateY(18px);
+            transition:
+                opacity .85s var(--ease),
+                transform .85s var(--ease),
+                border-color .3s ease;
+        }
+
+        body.entered .player {
+            opacity: 1;
+            transform: none;
+            transition-delay: .55s, .55s, 0s;
+        }
+
+        .player:hover {
+            border-color: rgba(255,255,255,.18);
+        }
+
+        .play-button {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: var(--text);
+            color: var(--bg);
+            display: grid;
+            place-items: center;
+            transition: transform .3s var(--ease);
+        }
+
+        .play-button:hover {
+            transform: scale(1.07);
+        }
+
+        .play-button:active {
+            transform: scale(.94);
+        }
+
+        .play-button .icon {
+            width: 17px;
+            height: 17px;
+        }
+
+        .track-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .track-name {
+            font-size: 12px;
+            font-weight: 550;
+            white-space: nowrap;
+        }
+
+        .track-type {
+            font: 9px var(--mono);
+            color: var(--muted);
+            letter-spacing: .5px;
+            white-space: nowrap;
+        }
+
+        .equalizer {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            width: 30px;
+            height: 23px;
+        }
+
+        .equalizer span {
+            display: block;
+            width: 2px;
+            height: 3px;
+            border-radius: 4px;
+            background: #d4d4d8;
+            transition: height .09s linear;
+        }
+
+        .player-divider {
+            width: 1px;
+            height: 23px;
+            background: var(--line);
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mute-button {
+            color: var(--secondary);
+            transition: color .3s;
+        }
+
+        .mute-button:hover {
+            color: var(--text);
+        }
+
+        .mute-button .icon {
+            width: 17px;
+            height: 17px;
+        }
+
+        .volume {
+            --volume: 35%;
+
+            appearance: none;
+            -webkit-appearance: none;
+            width: 64px;
+            height: 3px;
+            border-radius: 5px;
+            background: linear-gradient(
+                to right,
+                #e4e4e7 0%,
+                #e4e4e7 var(--volume),
+                #3f3f46 var(--volume),
+                #3f3f46 100%
+            );
+            cursor: pointer;
+        }
+
+        .volume::-webkit-slider-thumb {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--text);
+            transition: transform .2s ease;
+        }
+
+        .volume::-moz-range-thumb {
+            width: 9px;
+            height: 9px;
+            border: none;
+            border-radius: 50%;
+            background: var(--text);
+        }
+
+        .volume:hover::-webkit-slider-thumb {
+            transform: scale(1.35);
+        }
+
+        /* ========================================
+           ANIMATIONS
+        ======================================== */
+
+        @keyframes rotate {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: .45;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        @keyframes blink {
+            0%, 48% {
+                opacity: 1;
+            }
+
+            49%, 100% {
+                opacity: 0;
+            }
+        }
+
+        @keyframes introReveal {
+            from {
+                opacity: 0;
+                transform: translateY(15px) scale(.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes reveal {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ========================================
+           RESPONSIVE
+        ======================================== */
+
+        @media (max-width: 850px) {
+            .topbar {
+                left: 20px;
+                right: 20px;
+                top: 20px;
+            }
+
+            .player {
+                left: 20px;
+                bottom: 20px;
+            }
+
+            .profile-card {
+                padding: 28px;
+                border-radius: 25px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .page {
+                padding: 88px 15px 115px;
+                align-items: flex-start;
+            }
+
+            .topbar {
+                position: absolute;
+                left: 17px;
+                right: 17px;
+                top: 17px;
+            }
+
+            .profile-card {
+                padding: 23px 20px;
+                border-radius: 23px;
+            }
+
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+
+            .avatar {
+                width: 93px;
+                height: 93px;
+                border-radius: 24px;
+            }
+
+            .avatar-logo {
+                width: 55px;
+                height: 55px;
+            }
+
+            .eyebrow,
+            h1,
+            .education {
+                justify-content: center;
+            }
+
+            .eyebrow::before {
+                display: none;
+            }
+
+            h1 {
+                font-size: 40px;
+                letter-spacing: -2px;
+            }
+
+            .role {
+                font-size: 14px;
+            }
+
+            .education {
+                font-size: 12px;
+            }
+
+            .education .icon {
+                display: none;
+            }
+
+            .divider {
+                margin: 24px 0;
+            }
+
+            .section + .section {
+                margin-top: 25px;
+            }
+
+            .stack {
+                gap: 7px;
+            }
+
+            .tech {
+                font-size: 11px;
+                padding: 8px 10px;
+            }
+
+            .projects {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .project {
+                display: grid;
+                grid-template-columns: 42px 1fr 18px;
+                grid-template-rows: auto auto;
+                column-gap: 14px;
+                row-gap: 4px;
+                align-items: center;
+                min-height: 0;
+                padding: 16px;
+            }
+
+            .project-top {
+                display: contents;
+            }
+
+            .project-icon {
+                grid-column: 1;
+                grid-row: 1 / 3;
+            }
+
+            .project-arrow {
+                grid-column: 3;
+                grid-row: 1 / 3;
+            }
+
+            .project h3 {
+                grid-column: 2;
+                grid-row: 1;
+                margin-bottom: 0;
+            }
+
+            .project p {
+                grid-column: 2;
+                grid-row: 2;
+            }
+
+            .project-number {
+                display: none;
+            }
+
+            .contact-row {
+                flex-direction: column;
+                gap: 14px;
+            }
+
+            .contact-label {
+                order: -1;
+            }
+
+            .socials {
+                gap: 10px;
+                justify-content: center;
+            }
+
+            .footer {
+                font-size: 9px;
+                justify-content: center;
+            }
+
+            .footer-code {
+                display: none;
+            }
+
+            .player {
+                left: 50%;
+                bottom: max(15px, env(safe-area-inset-bottom));
+                transform: translate(-50%, 20px);
+                gap: 12px;
+                max-width: calc(100% - 24px);
+            }
+
+            body.entered .player {
+                transform: translate(-50%, 0);
+            }
+        }
+
+        @media (max-width: 365px) {
+            .profile-card {
+                padding: 21px 15px;
+            }
+
+            .brand span {
+                display: none;
+            }
+
+            .social {
+                width: 40px;
+                height: 40px;
+            }
+
+            .socials {
+                gap: 7px;
+            }
+
+            .tech {
+                font-size: 10px;
+                gap: 6px;
+            }
+
+            .player {
+                gap: 9px;
+            }
+
+            .volume {
+                width: 45px;
+            }
+
+            .player-divider {
+                display: none;
+            }
+        }
+
+        @media (pointer: coarse) {
+            .profile-card::before,
+            .project::before,
+            .social::after {
+                display: none;
+            }
+
+            .profile-card {
+                transform: none !important;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                animation-delay: 0ms !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+
+            .profile-card {
+                transform: none !important;
+            }
+
+            .cursor {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body class="locked">
+
+    <!-- ======================================
+         INLINE SVG ICON LIBRARY
+    ======================================= -->
+
+    <svg xmlns="http://www.w3.org/2000/svg"
+         class="svg-library"
+         aria-hidden="true">
+
+        <symbol id="i-logo" viewBox="0 0 64 64">
+            <path
+                fill="currentColor"
+                d="M5 52L27 9H37L59 52H48L32 21L16 52Z"/>
+            <path
+                fill="currentColor"
+                d="M25 45L32 31L39 45Z"/>
+            <path
+                fill="currentColor"
+                opacity=".35"
+                d="M27 49H37L39 53H25Z"/>
+        </symbol>
+
+        <symbol id="i-terminal" viewBox="0 0 24 24">
+            <path d="M4 6l6 6-6 6M12 18h8"/>
+        </symbol>
+
+        <symbol id="i-code" viewBox="0 0 24 24">
+            <path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/>
+        </symbol>
+
+        <symbol id="i-stack" viewBox="0 0 24 24">
+            <path d="M12 3L2 8l10 5 10-5-10-5Z"/>
+            <path d="M2 12l10 5 10-5M2 16l10 5 10-5"/>
+        </symbol>
+
+        <symbol id="i-folder" viewBox="0 0 24 24">
+            <path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>
+            <path d="M3 10h18"/>
+        </symbol>
+
+        <symbol id="i-school" viewBox="0 0 24 24">
+            <path d="M2 9l10-5 10 5-10 5L2 9Z"/>
+            <path d="M6 11v5c3 3 9 3 12 0v-5M22 9v7"/>
+        </symbol>
+
+        <symbol id="i-windows" viewBox="0 0 24 24">
+            <path d="M3 5l8-1v7H3ZM13 4l8-1v8h-8ZM3 13h8v7l-8-1ZM13 13h8v8l-8-1Z"/>
+        </symbol>
+
+        <symbol id="i-cpu" viewBox="0 0 24 24">
+            <rect x="5" y="5" width="14" height="14" rx="2"/>
+            <rect x="9" y="9" width="6" height="6" rx="1"/>
+            <path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/>
+        </symbol>
+
+        <symbol id="i-db" viewBox="0 0 24 24">
+            <ellipse cx="12" cy="5" rx="8" ry="3"/>
+            <path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>
+        </symbol>
+
+        <symbol id="i-film" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M7 3v18M17 3v18M3 8h4m10 0h4M3 16h4m10 0h4M7 12h10"/>
+        </symbol>
+
+        <symbol id="i-braces" viewBox="0 0 24 24">
+            <path d="M9 3H7a2 2 0 0 0-2 2v4a3 3 0 0 1-3 3 3 3 0 0 1 3 3v4a2 2 0 0 0 2 2h2M15 3h2a2 2 0 0 1 2 2v4a3 3 0 0 0 3 3 3 3 0 0 0-3 3v4a2 2 0 0 1-2 2h-2"/>
+        </symbol>
+
+        <symbol id="i-audio" viewBox="0 0 24 24">
+            <path d="M3 10v4M7 6v12M11 3v18M15 8v8M19 5v14M23 10v4"/>
+        </symbol>
+
+        <symbol id="i-pulse" viewBox="0 0 24 24">
+            <path d="M2 12h5l3-8 4 16 3-8h5"/>
+        </symbol>
+
+        <symbol id="i-hud" viewBox="0 0 24 24">
+            <path d="M8 3H4a1 1 0 0 0-1 1v4M16 3h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4M21 16v4a1 1 0 0 1-1 1h-4"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="12" cy="12" r="1" fill="currentColor"/>
+        </symbol>
+
+        <symbol id="i-arrow" viewBox="0 0 24 24">
+            <path d="M6 18L18 6M6 6h12v12"/>
+        </symbol>
+
+        <symbol id="i-mail" viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="14" rx="3"/>
+            <path d="M4 7l8 6 8-6"/>
+        </symbol>
+
+        <symbol id="i-github" viewBox="0 0 24 24">
+            <path
+                stroke="none"
+                fill="currentColor"
+                d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.23c-3.21.7-3.89-1.36-3.89-1.36-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.71 1.25 3.37.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/>
+        </symbol>
+
+        <symbol id="i-telegram" viewBox="0 0 24 24">
+            <path
+                stroke="none"
+                fill="currentColor"
+                d="M21.9 3.3c-.3-.3-.8-.4-1.4-.2L2.9 9.9c-1.2.5-1.2 1.1-.2 1.4l4.5 1.4L17.7 6c.5-.3 1-.1.6.2l-8.5 7.7-.3 4.6c.5 0 .7-.2 1-.5l2.2-2.1 4.6 3.4c.9.5 1.6.3 1.8-.9L22.2 4.8c.1-.7 0-1.2-.3-1.5Z"/>
+        </symbol>
+
+        <symbol id="i-steam" viewBox="0 0 24 24">
+            <circle cx="16.5" cy="7.5" r="4.5"/>
+            <circle cx="16.5" cy="7.5" r="2.3"/>
+            <circle cx="8" cy="17" r="3.5"/>
+            <path d="M2 13l6 2.5M10 19l6.5-7M8 13.5L12 7.5"/>
+        </symbol>
+
+        <symbol id="i-discord" viewBox="0 0 24 24">
+            <path d="M8 5a18 18 0 0 0-4 1c-2 3-3 7-3 11a16 16 0 0 0 5 3l2-3M16 5a18 18 0 0 1 4 1c2 3 3 7 3 11a16 16 0 0 1-5 3l-2-3M6 8c4-2 8-2 12 0M6 16c4 2 8 2 12 0"/>
+            <ellipse cx="8.5" cy="12.5" rx="1.3" ry="1.8" fill="currentColor" stroke="none"/>
+            <ellipse cx="15.5" cy="12.5" rx="1.3" ry="1.8" fill="currentColor" stroke="none"/>
+        </symbol>
+
+        <symbol id="i-play" viewBox="0 0 24 24">
+            <path d="M7 4l13 8-13 8Z" fill="currentColor" stroke="none"/>
+        </symbol>
+
+        <symbol id="i-pause" viewBox="0 0 24 24">
+            <rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/>
+            <rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/>
+        </symbol>
+
+        <symbol id="i-volume" viewBox="0 0 24 24">
+            <path d="M3 9h4l5-5v16l-5-5H3ZM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/>
+        </symbol>
+
+        <symbol id="i-muted" viewBox="0 0 24 24">
+            <path d="M3 9h4l5-5v16l-5-5H3ZM16 9l6 6M22 9l-6 6"/>
+        </symbol>
+
+    </svg>
+
+    <!-- ======================================
+         BACKGROUND
+    ======================================= -->
+
+    <canvas id="background" aria-hidden="true"></canvas>
+    <div class="ambient-light" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="noise" aria-hidden="true"></div>
+
+    <!-- ======================================
+         ENTER SCREEN
+    ======================================= -->
+
+    <button class="intro" id="intro" type="button">
+        <span class="intro-content">
+
+            <span class="intro-emblem">
+                <span class="orbit"></span>
+                <span class="orbit second"></span>
+
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <use href="#i-logo"></use>
+                </svg>
+            </span>
+
+            <span class="intro-title">AvaToch</span>
+
+            <span class="enter-label" data-i18n="enter">
+                Click to enter
+            </span>
+
+        </span>
+
+        <span class="intro-audio">
+            <svg class="icon" aria-hidden="true">
+                <use href="#i-volume"></use>
+            </svg>
+
+            <span data-i18n="soundHint">
+                Sound experience enabled
+            </span>
+        </span>
+    </button>
+
+    <!-- ======================================
+         TOP BAR
+    ======================================= -->
+
+    <header class="topbar" id="topbar" inert>
+
+        <div class="brand" aria-hidden="true">
+
+            <svg viewBox="0 0 64 64">
+                <use href="#i-logo"></use>
+            </svg>
+
+            <span class="brand-divider"></span>
+            <span>AVATOCH.DEV</span>
+
+        </div>
+
+        <nav class="language" aria-label="Language">
+
+            <button type="button"
+                    data-lang="en"
+                    class="active"
+                    aria-pressed="true">
+                EN
+            </button>
+
+            <button type="button"
+                    data-lang="ru"
+                    aria-pressed="false">
+                RU
+            </button>
+
+        </nav>
+
+    </header>
+
+    <!-- ======================================
+         MAIN PROFILE
+    ======================================= -->
+
+    <main class="page" id="main" inert>
+
+        <div class="card-wrap">
+
+            <article class="profile-card" id="card">
+
+                <!-- PROFILE -->
+
+                <header class="profile-header reveal"
+                        style="--delay:.35s">
+
+                    <div class="avatar" aria-hidden="true">
+
+                        <svg class="avatar-logo" viewBox="0 0 64 64">
+                            <use href="#i-logo"></use>
+                        </svg>
+
+                        <div class="avatar-badge">
+                            <svg class="icon">
+                                <use href="#i-terminal"></use>
+                            </svg>
+                        </div>
+
+                    </div>
+
+                    <div class="identity">
+
+                        <div class="eyebrow" data-i18n="profile">
+                            Developer profile
+                        </div>
+
+                        <h1 tabindex="-1" id="profileTitle">
+                            AvaToch
+                            <span class="cursor" aria-hidden="true"></span>
+                        </h1>
+
+                        <p class="role" data-i18n="role">
+                            Junior Windows Systems &amp; Automation Developer
+                        </p>
+
+                        <p class="education">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-school"></use>
+                            </svg>
+
+                            <span data-i18n="education">
+                                2nd-Year Network &amp; System Administration Student
+                            </span>
+
+                        </p>
+
+                    </div>
+
+                </header>
+
+                <div class="divider"></div>
+
+                <!-- TECH STACK -->
+
+                <section class="section reveal"
+                         style="--delay:.48s">
+
+                    <div class="section-heading">
+
+                        <h2>
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-stack"></use>
+                            </svg>
+
+                            <span data-i18n="stack">
+                                Tech Stack
+                            </span>
+                        </h2>
+
+                        <span class="section-index">[ 08 ]</span>
+
+                    </div>
+
+                    <ul class="stack">
+
+                        <li class="tech" tabindex="0">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-windows"></use>
+                            </svg>
+
+                            Windows Internals &amp; Win32 API
+
+                        </li>
+
+                        <li class="tech" tabindex="0">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-terminal"></use>
+                            </svg>
+
+                            PowerShell
+
+                        </li>
+
+                        <li class="tech" tabindex="0">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-code"></use>
+                            </svg>
+
+                            Python
+
+                        </li>
+
+                        <li class="tech" tabindex="0">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-cpu"></use>
+                            </svg>
+
+                            Rust (Tauri 2)
+
+                        </li>
+
+                        <li class="tech" tabindex="0">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-audio"></use>
+                            </svg>
+
+                            C++20 (WASAPI / Windows APO)
+
+                        </li>
+
+                        <li class="tech" tabindex="0">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-braces"></use>
+                            </svg>
+
+                            TypeScript / React
+
+                        </li>
+
+                        <li class="tech" tabindex="0">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-db"></use>
+                            </svg>
+
+                            SQLite FTS5
+
+                        </li>
+
+                        <li class="tech" tabindex="0">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-film"></use>
+                            </svg>
+
+                            FFmpeg
+
+                        </li>
+
+                    </ul>
+
+                </section>
+
+                <!-- PROJECTS -->
+
+                <section class="section reveal"
+                         style="--delay:.61s">
+
+                    <div class="section-heading">
+
+                        <h2>
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-folder"></use>
+                            </svg>
+
+                            <span data-i18n="projects">
+                                Featured Projects
+                            </span>
+                        </h2>
+
+                        <span class="section-index">[ 03 ]</span>
+
+                    </div>
+
+                    <div class="projects">
+
+                        <!-- VOIMA -->
+
+                        <a class="project"
+                           href="https://github.com/AvaToch/Voima"
+                           target="_blank"
+                           rel="noopener noreferrer">
+
+                            <div class="project-top">
+
+                                <div class="project-icon">
+                                    <svg class="icon" aria-hidden="true">
+                                        <use href="#i-audio"></use>
+                                    </svg>
+                                </div>
+
+                                <svg class="icon project-arrow"
+                                     aria-hidden="true">
+                                    <use href="#i-arrow"></use>
+                                </svg>
+
+                            </div>
+
+                            <h3>Voima</h3>
+
+                            <p data-i18n="voima">
+                                Native Audio Panel &amp; Soundpad for Windows 11
+                            </p>
+
+                            <span class="project-number"
+                                  aria-hidden="true">01</span>
+
+                        </a>
+
+                        <!-- NETPULSE -->
+
+                        <a class="project"
+                           href="https://github.com/AvaToch/NetPulse"
+                           target="_blank"
+                           rel="noopener noreferrer">
+
+                            <div class="project-top">
+
+                                <div class="project-icon">
+                                    <svg class="icon" aria-hidden="true">
+                                        <use href="#i-pulse"></use>
+                                    </svg>
+                                </div>
+
+                                <svg class="icon project-arrow"
+                                     aria-hidden="true">
+                                    <use href="#i-arrow"></use>
+                                </svg>
+
+                            </div>
+
+                            <h3>NetPulse</h3>
+
+                            <p data-i18n="netpulse">
+                                Windows System Monitor &amp; Diagnostic Toolkit
+                            </p>
+
+                            <span class="project-number"
+                                  aria-hidden="true">02</span>
+
+                        </a>
+
+                        <!-- CYPHERHUD -->
+
+                        <a class="project"
+                           href="https://github.com/AvaToch/CypherHUD"
+                           target="_blank"
+                           rel="noopener noreferrer">
+
+                            <div class="project-top">
+
+                                <div class="project-icon">
+                                    <svg class="icon" aria-hidden="true">
+                                        <use href="#i-hud"></use>
+                                    </svg>
+                                </div>
+
+                                <svg class="icon project-arrow"
+                                     aria-hidden="true">
+                                    <use href="#i-arrow"></use>
+                                </svg>
+
+                            </div>
+
+                            <h3>CypherHUD</h3>
+
+                            <p data-i18n="cypherhud">
+                                Voice AI Assistant &amp; Desktop Overlay
+                            </p>
+
+                            <span class="project-number"
+                                  aria-hidden="true">03</span>
+
+                        </a>
+
+                    </div>
+
+                </section>
+
+                <div class="divider"></div>
+
+                <!-- CONTACTS -->
+
+                <section class="contact-row reveal"
+                         style="--delay:.74s"
+                         aria-label="Contacts">
+
+                    <div class="socials">
+
+                        <a class="social"
+                           href="https://github.com/AvaToch"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="GitHub"
+                           data-tooltip="GitHub">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-github"></use>
+                            </svg>
+
+                        </a>
+
+                        <a class="social"
+                           href="https://t.me/avatoch"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="Telegram"
+                           data-tooltip="Telegram">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-telegram"></use>
+                            </svg>
+
+                        </a>
+
+                        <a class="social"
+                           href="mailto:ambroztimur@gmail.com"
+                           aria-label="Email"
+                           data-tooltip="Email">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-mail"></use>
+                            </svg>
+
+                        </a>
+
+                        <!-- Replace with your Steam profile link -->
+
+                        <span class="social disabled"
+                              aria-disabled="true"
+                              aria-label="Steam"
+                              data-service="Steam"
+                              data-tooltip="Steam - Coming soon">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-steam"></use>
+                            </svg>
+
+                        </span>
+
+                        <!-- Replace with your Discord profile link -->
+
+                        <span class="social disabled"
+                              aria-disabled="true"
+                              aria-label="Discord"
+                              data-service="Discord"
+                              data-tooltip="Discord - Coming soon">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-discord"></use>
+                            </svg>
+
+                        </span>
+
+                    </div>
+
+                    <span class="contact-label">
+
+                        <svg class="icon" aria-hidden="true">
+                            <use href="#i-terminal"></use>
+                        </svg>
+
+                        <span data-i18n="connect">
+                            Get in touch
+                        </span>
+
+                    </span>
+
+                </section>
+
+            </article>
+
+            <!-- FOOTER -->
+
+            <footer class="footer reveal"
+                    style="--delay:.85s">
+
+                <span>
+                    © <span id="year"></span> AvaToch
+                </span>
+
+                <span class="footer-code">
+
+                    <svg class="icon" aria-hidden="true">
+                        <use href="#i-code"></use>
+                    </svg>
+
+                    <span data-i18n="footer">
+                        Built with HTML, CSS &amp; JS
+                    </span>
+
+                </span>
+
+            </footer>
+
+        </div>
+
+    </main>
+
+    <!-- ======================================
+         AUDIO PLAYER
+    ======================================= -->
+
+    <aside class="player"
+           id="player"
+           aria-label="Ambient audio player"
+           inert>
+
+        <button class="play-button"
+                id="playButton"
+                type="button"
+                aria-label="Play">
+
+            <svg class="icon" aria-hidden="true">
+                <use id="playIcon" href="#i-play"></use>
+            </svg>
+
+        </button>
+
+        <div class="track-info">
+
+            <span class="track-name">
+                After Midnight
+            </span>
+
+            <span class="track-type" id="trackType">
+                GENERATIVE AMBIENT
+            </span>
+
+        </div>
+
+        <div class="equalizer"
+             id="equalizer"
+             aria-hidden="true">
+
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+
+        </div>
+
+        <div class="player-divider"></div>
+
+        <div class="volume-control">
+
+            <button class="mute-button"
+                    id="muteButton"
+                    type="button"
+                    aria-label="Mute">
+
+                <svg class="icon" aria-hidden="true">
+                    <use id="volumeIcon" href="#i-volume"></use>
+                </svg>
+
+            </button>
+
+            <input class="volume"
+                   id="volume"
+                   type="range"
+                   min="0"
+                   max="100"
+                   step="1"
+                   value="35"
+                   aria-label="Volume">
+
+        </div>
+
+    </aside>
+
+    <script>
+        "use strict";
+
+        /* ========================================
+           UTILITIES
+        ======================================== */
+
+        const $ = selector => document.querySelector(selector);
+        const $$ = selector => document.querySelectorAll(selector);
+
+        const clamp = (value, min, max) =>
+            Math.max(min, Math.min(max, value));
+
+        const lerp = (a, b, t) => a + (b - a) * t;
+
+        const random = (min, max) =>
+            Math.random() * (max - min) + min;
+
+        const reducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches;
+
+        const finePointer = window.matchMedia(
+            "(hover: hover) and (pointer: fine)"
+        ).matches;
+
+        const storage = {
+            get(key, fallback) {
+                try {
+                    return localStorage.getItem(key) ?? fallback;
+                } catch {
+                    return fallback;
+                }
+            },
+
+            set(key, value) {
+                try {
+                    localStorage.setItem(key, value);
+                } catch {
+                    // Storage may be disabled.
+                }
+            }
+        };
+
+        $("#year").textContent = new Date().getFullYear();
+
+        /* ========================================
+           LANGUAGE SYSTEM
+        ======================================== */
+
+        const translations = {
+            en: {
+                enter: "Click to enter",
+                soundHint: "Sound experience enabled",
+
+                profile: "Developer profile",
+
+                role:
+                    "Junior Windows Systems & Automation Developer",
+
+                education:
+                    "2nd-Year Network & System Administration Student",
+
+                stack: "Tech Stack",
+                projects: "Featured Projects",
+
+                voima:
+                    "Native Audio Panel & Soundpad for Windows 11",
+
+                netpulse:
+                    "Windows System Monitor & Diagnostic Toolkit",
+
+                cypherhud:
+                    "Voice AI Assistant & Desktop Overlay",
+
+                connect: "Get in touch",
+                footer: "Built with HTML, CSS & JS",
+
+                soon: "Coming soon",
+                play: "Play",
+                pause: "Pause",
+                mute: "Mute",
+                unmute: "Unmute",
+                volume: "Volume",
+                audioUnavailable: "AUDIO UNAVAILABLE"
+            },
+
+            ru: {
+                enter: "Нажмите, чтобы войти",
+                soundHint: "Вход со звуком",
+
+                profile: "Профиль разработчика",
+
+                role:
+                    "Junior-разработчик систем Windows и автоматизации",
+
+                education:
+                    "Студент 2-го курса сетевого и системного администрирования",
+
+                stack: "Технологический стек",
+                projects: "Избранные проекты",
+
+                voima:
+                    "Нативная аудиопанель и саундпад для Windows 11",
+
+                netpulse:
+                    "Мониторинг и диагностика системы Windows",
+
+                cypherhud:
+                    "Голосовой ИИ-ассистент и оверлей рабочего стола",
+
+                connect: "Связаться со мной",
+                footer: "Создано на HTML, CSS и JS",
+
+                soon: "Скоро",
+                play: "Воспроизвести",
+                pause: "Пауза",
+                mute: "Выключить звук",
+                unmute: "Включить звук",
+                volume: "Громкость",
+                audioUnavailable: "ЗВУК НЕДОСТУПЕН"
+            }
+        };
+
+        let language = storage.get("avatoch-language", "en");
+
+        if (!Object.prototype.hasOwnProperty.call(
+            translations, language
+        )) {
+            language = "en";
+        }
+
+        function setLanguage(lang) {
+            language = lang;
+
+            document.documentElement.lang = lang;
+
+            $$("[data-i18n]").forEach(element => {
+                const key = element.dataset.i18n;
+                const translation = translations[lang][key];
+
+                if (translation) {
+                    element.textContent = translation;
+                }
+            });
+
+            $$("[data-lang]").forEach(button => {
+                const active = button.dataset.lang === lang;
+
+                button.classList.toggle("active", active);
+                button.setAttribute("aria-pressed", String(active));
+            });
+
+            $$("[data-service]").forEach(element => {
+                const label =
+                    element.dataset.service +
+                    " - " +
+                    translations[lang].soon;
+
+                element.dataset.tooltip = label;
+                element.setAttribute("aria-label", label);
+            });
+
+            document.title = lang === "en"
+                ? "AvaToch | Junior Windows Systems & Automation Developer • 2nd-Year Network & System Administration Student"
+                : "AvaToch | Разработчик систем Windows и автоматизации • Студент 2-го курса сетевого и системного администрирования";
+
+            storage.set("avatoch-language", lang);
+
+            updatePlayerUI();
+        }
+
+        $$("[data-lang]").forEach(button => {
+            button.addEventListener("click", () => {
+                setLanguage(button.dataset.lang);
+            });
+        });
+
+        /* ========================================
+           CANVAS BACKGROUND
+        ======================================== */
+
+        const canvas = $("#background");
+        const ctx = canvas.getContext("2d");
+
+        let width = 0;
+        let height = 0;
+        let pixelRatio = 1;
+
+        let particles = [];
+        let ripples = [];
+
+        const pointer = {
+            x: -1000,
+            y: -1000,
+            targetX: -1000,
+            targetY: -1000,
+            active: false
+        };
+
+        class Particle {
+            constructor() {
+                this.x = random(0, width);
+                this.y = random(0, height);
+
+                this.vx = random(-.15, .15);
+                this.vy = random(-.13, .13);
+
+                this.radius = random(.45, 1.45);
+                this.opacity = random(.12, .48);
+
+                this.phase = random(0, Math.PI * 2);
+                this.speed = random(.25, .8);
+            }
+
+            update(time, delta) {
+                if (reducedMotion) return;
+
+                this.x += this.vx * delta;
+                this.y += this.vy * delta;
+
+                this.x += Math.sin(
+                    time * this.speed + this.phase
+                ) * .035 * delta;
+
+                this.y += Math.cos(
+                    time * this.speed + this.phase
+                ) * .035 * delta;
+
+                if (pointer.active) {
+                    const dx = this.x - pointer.x;
+                    const dy = this.y - pointer.y;
+                    const distance = Math.hypot(dx, dy);
+
+                    if (distance < 170 && distance > .1) {
+                        const force = (1 - distance / 170) * .65;
+
+                        this.x += dx / distance * force * delta;
+                        this.y += dy / distance * force * delta;
+                    }
+                }
+
+                for (const ripple of ripples) {
+                    const dx = this.x - ripple.x;
+                    const dy = this.y - ripple.y;
+                    const distance = Math.hypot(dx, dy);
+
+                    const difference =
+                        Math.abs(distance - ripple.radius);
+
+                    if (difference < 35 && distance > .1) {
+                        const force =
+                            (1 - difference / 35) *
+                            ripple.life *
+                            2.4;
+
+                        this.x += dx / distance * force * delta;
+                        this.y += dy / distance * force * delta;
+                    }
+                }
+
+                if (this.x < -10) this.x = width + 10;
+                if (this.x > width + 10) this.x = -10;
+
+                if (this.y < -10) this.y = height + 10;
+                if (this.y > height + 10) this.y = -10;
+            }
+
+            draw(time) {
+                const twinkle = reducedMotion
+                    ? .8
+                    : .75 + Math.sin(
+                        time * this.speed + this.phase
+                    ) * .25;
+
+                ctx.beginPath();
+                ctx.arc(
+                    this.x,
+                    this.y,
+                    this.radius,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.fillStyle =
+                    `rgba(220,220,225,${this.opacity * twinkle})`;
+
+                ctx.fill();
+            }
+        }
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+
+            pixelRatio = Math.min(
+                window.devicePixelRatio || 1,
+                2
+            );
+
+            canvas.width = Math.round(width * pixelRatio);
+            canvas.height = Math.round(height * pixelRatio);
+
+            canvas.style.width = width + "px";
+            canvas.style.height = height + "px";
+
+            ctx.setTransform(
+                pixelRatio, 0, 0, pixelRatio, 0, 0
+            );
+
+            const count = Math.floor(
+                clamp(width * height / 12500, 32, 145)
+            );
+
+            particles = Array.from(
+                { length: count },
+                () => new Particle()
+            );
+        }
+
+        function drawConnections() {
+            const maxDistance = width < 650 ? 105 : 145;
+            const maxDistanceSquared = maxDistance * maxDistance;
+
+            ctx.lineWidth = .65;
+
+            for (let i = 0; i < particles.length; i++) {
+                const a = particles[i];
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const b = particles[j];
+
+                    const dx = a.x - b.x;
+                    const dy = a.y - b.y;
+                    const distanceSquared = dx * dx + dy * dy;
+
+                    if (distanceSquared > maxDistanceSquared) {
+                        continue;
+                    }
+
+                    const distance = Math.sqrt(distanceSquared);
+
+                    const opacity =
+                        (1 - distance / maxDistance) * .135;
+
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
+
+                    ctx.strokeStyle =
+                        `rgba(190,190,200,${opacity})`;
+
+                    ctx.stroke();
+                }
+
+                if (!pointer.active || reducedMotion) {
+                    continue;
+                }
+
+                const cursorDistance = Math.hypot(
+                    a.x - pointer.x,
+                    a.y - pointer.y
+                );
+
+                if (cursorDistance < 185) {
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(pointer.x, pointer.y);
+
+                    ctx.strokeStyle =
+                        `rgba(235,235,240,${
+                            (1 - cursorDistance / 185) * .2
+                        })`;
+
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function drawWaves(time) {
+            const rows = width < 650 ? 15 : 25;
+            const step = width < 650 ? 16 : 12;
+
+            const baseY = height * .72;
+            const amplitude = Math.min(height * .11, 105);
+
+            ctx.lineWidth = .65;
+
+            for (let row = 0; row < rows; row++) {
+                const progress = row / rows;
+
+                ctx.beginPath();
+
+                for (let x = -step; x <= width + step; x += step) {
+                    const normalizedX = x / width;
+
+                    let y = baseY +
+                        (progress - .5) * height * .32;
+
+                    y += Math.sin(
+                        normalizedX * 6.5 +
+                        time * .22 +
+                        progress * 3
+                    ) * amplitude;
+
+                    y += Math.cos(
+                        normalizedX * 10 -
+                        time * .16 +
+                        progress * 2.2
+                    ) * amplitude * .35;
+
+                    y += Math.sin(
+                        normalizedX * 3.5 +
+                        time * .13
+                    ) * 23;
+
+                    if (pointer.active && !reducedMotion) {
+                        const distance = Math.hypot(
+                            x - pointer.x,
+                            y - pointer.y
+                        );
+
+                        if (distance < 300) {
+                            y -= Math.pow(
+                                1 - distance / 300,
+                                2
+                            ) * 55;
+                        }
+                    }
+
+                    if (x === -step) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+
+                const alpha =
+                    Math.sin(progress * Math.PI) * .075;
+
+                ctx.strokeStyle =
+                    `rgba(180,180,190,${alpha})`;
+
+                ctx.stroke();
+            }
+        }
+
+        function drawRipples(delta) {
+            for (const ripple of ripples) {
+                ripple.radius += 4 * delta;
+                ripple.life -= .014 * delta;
+
+                if (ripple.life <= 0) continue;
+
+                ctx.beginPath();
+
+                ctx.arc(
+                    ripple.x,
+                    ripple.y,
+                    ripple.radius,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.strokeStyle =
+                    `rgba(235,235,240,${ripple.life * .16})`;
+
+                ctx.lineWidth = .7;
+                ctx.stroke();
+            }
+
+            ripples = ripples.filter(ripple => ripple.life > 0);
+        }
+
+        let previousFrame = performance.now();
+        let animationTime = 0;
+
+        function animateBackground(now) {
+            if (document.hidden) {
+                previousFrame = now;
+                requestAnimationFrame(animateBackground);
+                return;
+            }
+
+            const delta = Math.min(
+                (now - previousFrame) / 16.67,
+                2.5
+            );
+
+            previousFrame = now;
+
+            if (!reducedMotion) {
+                animationTime += delta / 60;
+            }
+
+            ctx.clearRect(0, 0, width, height);
+
+            pointer.x = lerp(
+                pointer.x,
+                pointer.targetX,
+                .085
+            );
+
+            pointer.y = lerp(
+                pointer.y,
+                pointer.targetY,
+                .085
+            );
+
+            drawWaves(animationTime);
+
+            for (const particle of particles) {
+                particle.update(animationTime, delta);
+            }
+
+            drawConnections();
+
+            for (const particle of particles) {
+                particle.draw(animationTime);
+            }
+
+            drawRipples(delta);
+
+            if (!reducedMotion) {
+                requestAnimationFrame(animateBackground);
+            }
+        }
+
+        window.addEventListener("pointermove", event => {
+            if (!pointer.active) {
+                pointer.x = event.clientX;
+                pointer.y = event.clientY;
+            }
+
+            pointer.active = true;
+            pointer.targetX = event.clientX;
+            pointer.targetY = event.clientY;
+        }, { passive: true });
+
+        document.documentElement.addEventListener(
+            "pointerleave",
+            () => {
+                pointer.active = false;
+            }
+        );
+
+        window.addEventListener("pointerup", event => {
+            if (event.pointerType === "touch") {
+                pointer.active = false;
+            }
+        }, { passive: true });
+
+        window.addEventListener("blur", () => {
+            pointer.active = false;
+        });
+
+        window.addEventListener("pointerdown", event => {
+            if (reducedMotion) return;
+
+            if (event.target.closest(
+                ".player, .language"
+            )) return;
+
+            ripples.push({
+                x: event.clientX,
+                y: event.clientY,
+                radius: 0,
+                life: 1
+            });
+
+            if (ripples.length > 6) {
+                ripples.shift();
+            }
+        }, { passive: true });
+
+        let resizeTimer;
+
+        window.addEventListener("resize", () => {
+            clearTimeout(resizeTimer);
+
+            resizeTimer = setTimeout(() => {
+                resizeCanvas();
+
+                if (reducedMotion) {
+                    animateBackground(performance.now());
+                }
+            }, 120);
+        });
+
+        resizeCanvas();
+        requestAnimationFrame(animateBackground);
+
+        /* ========================================
+           PROFILE CARD 3D TILT
+        ======================================== */
+
+        const card = $("#card");
+
+        if (finePointer && !reducedMotion) {
+            let targetX = 0;
+            let targetY = 0;
+
+            let currentX = 0;
+            let currentY = 0;
+
+            let tiltFrame = null;
+
+            function updateTilt() {
+                currentX = lerp(currentX, targetX, .085);
+                currentY = lerp(currentY, targetY, .085);
+
+                card.style.transform = `
+                    perspective(1400px)
+                    rotateX(${currentX}deg)
+                    rotateY(${currentY}deg)
+                `;
+
+                if (
+                    Math.abs(currentX - targetX) > .005 ||
+                    Math.abs(currentY - targetY) > .005
+                ) {
+                    tiltFrame = requestAnimationFrame(updateTilt);
+                } else {
+                    tiltFrame = null;
+
+                    if (!targetX && !targetY) {
+                        card.style.transform = "";
+                    }
+                }
+            }
+
+            function requestTilt() {
+                if (tiltFrame === null) {
+                    tiltFrame = requestAnimationFrame(updateTilt);
+                }
+            }
+
+            card.addEventListener("pointermove", event => {
+                const rect = card.getBoundingClientRect();
+
+                const x = clamp(
+                    (event.clientX - rect.left) / rect.width,
+                    0, 1
+                );
+
+                const y = clamp(
+                    (event.clientY - rect.top) / rect.height,
+                    0, 1
+                );
+
+                targetX = (.5 - y) * 6;
+                targetY = (x - .5) * 7;
+
+                card.style.setProperty("--mx", `${x * 100}%`);
+                card.style.setProperty("--my", `${y * 100}%`);
+
+                requestTilt();
+            });
+
+            function resetTilt() {
+                targetX = 0;
+                targetY = 0;
+                requestTilt();
+            }
+
+            card.addEventListener("pointerleave", resetTilt);
+            window.addEventListener("blur", resetTilt);
+
+            $$(".project").forEach(project => {
+                project.addEventListener("pointermove", event => {
+                    const rect = project.getBoundingClientRect();
+
+                    project.style.setProperty(
+                        "--px",
+                        `${event.clientX - rect.left}px`
+                    );
+
+                    project.style.setProperty(
+                        "--py",
+                        `${event.clientY - rect.top}px`
+                    );
+                });
+            });
+        }
+
+        /* ========================================
+           GENERATIVE DARK AMBIENT
+           Web Audio API - No external audio files
+        ======================================== */
+
+        class AmbientEngine {
+            constructor() {
+                this.context = null;
+                this.master = null;
+                this.analyser = null;
+                this.bus = null;
+                this.reverb = null;
+                this.delay = null;
+
+                this.playing = false;
+                this.initialized = false;
+
+                this.chordIndex = 0;
+                this.nextChordTime = 0;
+                this.scheduler = null;
+
+                /*
+                    D minor ambient progression:
+                    Dm9 - Bbmaj7 - Fmaj7 - Cadd9
+                */
+
+                this.chords = [
+                    [38, 45, 53, 60, 64],
+                    [34, 41, 50, 57, 62],
+                    [41, 48, 57, 60, 64],
+                    [36, 43, 52, 62, 67]
+                ];
+            }
+
+            frequency(midi) {
+                return 440 * Math.pow(2, (midi - 69) / 12);
+            }
+
+            createImpulse(duration = 5.5, decay = 3.5) {
+                const context = this.context;
+
+                const length = Math.floor(
+                    context.sampleRate * duration
+                );
+
+                const impulse = context.createBuffer(
+                    2,
+                    length,
+                    context.sampleRate
+                );
+
+                for (let channel = 0; channel < 2; channel++) {
+                    const data = impulse.getChannelData(channel);
+
+                    for (let i = 0; i < length; i++) {
+                        data[i] =
+                            (Math.random() * 2 - 1) *
+                            Math.pow(1 - i / length, decay);
+                    }
+                }
+
+                return impulse;
+            }
+
+            initialize() {
+                if (this.initialized) return;
+
+                const AudioContextClass =
+                    window.AudioContext ||
+                    window.webkitAudioContext;
+
+                if (!AudioContextClass) {
+                    throw new Error("Web Audio API unavailable");
+                }
+
+                const context = new AudioContextClass();
+
+                this.context = context;
+
+                this.master = context.createGain();
+                this.master.gain.value = 0;
+
+                this.analyser = context.createAnalyser();
+                this.analyser.fftSize = 2048;
+                this.analyser.smoothingTimeConstant = .85;
+                this.analyser.minDecibels = -95;
+                this.analyser.maxDecibels = -25;
+
+                const compressor =
+                    context.createDynamicsCompressor();
+
+                compressor.threshold.value = -20;
+                compressor.knee.value = 20;
+                compressor.ratio.value = 4;
+                compressor.attack.value = .04;
+                compressor.release.value = .45;
+
+                this.bus = context.createGain();
+                this.bus.gain.value = .65;
+
+                const lowpass = context.createBiquadFilter();
+
+                lowpass.type = "lowpass";
+                lowpass.frequency.value = 1700;
+                lowpass.Q.value = .35;
+
+                this.bus.connect(lowpass);
+                lowpass.connect(compressor);
+
+                // Spacious stereo reverb
+
+                this.reverb = context.createConvolver();
+                this.reverb.buffer = this.createImpulse();
+
+                const reverbGain = context.createGain();
+                reverbGain.gain.value = .42;
+
+                lowpass.connect(this.reverb);
+                this.reverb.connect(reverbGain);
+                reverbGain.connect(compressor);
+
+                // Soft filtered delay
+
+                this.delay = context.createDelay(2);
+                this.delay.delayTime.value = .78;
+
+                const feedback = context.createGain();
+                feedback.gain.value = .24;
+
+                const delayFilter = context.createBiquadFilter();
+                delayFilter.type = "lowpass";
+                delayFilter.frequency.value = 950;
+
+                const delayGain = context.createGain();
+                delayGain.gain.value = .16;
+
+                lowpass.connect(this.delay);
+
+                this.delay.connect(delayFilter);
+                delayFilter.connect(feedback);
+                feedback.connect(this.delay);
+
+                delayFilter.connect(delayGain);
+                delayGain.connect(compressor);
+
+                compressor.connect(this.master);
+                this.master.connect(this.analyser);
+                this.analyser.connect(context.destination);
+
+                this.createAtmosphere();
+
+                this.nextChordTime = context.currentTime + .08;
+                this.initialized = true;
+            }
+
+            createAtmosphere() {
+                const context = this.context;
+
+                const duration = 8;
+                const length = context.sampleRate * duration;
+
+                const buffer = context.createBuffer(
+                    2,
+                    length,
+                    context.sampleRate
+                );
+
+                for (let channel = 0; channel < 2; channel++) {
+                    const data = buffer.getChannelData(channel);
+
+                    let last = 0;
+
+                    for (let i = 0; i < length; i++) {
+                        const white = Math.random() * 2 - 1;
+
+                        last = (last + .02 * white) / 1.02;
+
+                        const edgeFade = Math.min(
+                            1,
+                            i / 2500,
+                            (length - i) / 2500
+                        );
+
+                        data[i] = last * 3.5 * edgeFade;
+                    }
+                }
+
+                const source = context.createBufferSource();
+                source.buffer = buffer;
+                source.loop = true;
+
+                const filter = context.createBiquadFilter();
+                filter.type = "lowpass";
+                filter.frequency.value = 800;
+
+                const gain = context.createGain();
+                gain.gain.value = .025;
+
+                source.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.bus);
+
+                source.start();
+            }
+
+            createPad(midi, start, duration, volume, pan) {
+                const context = this.context;
+
+                const envelope = context.createGain();
+
+                envelope.gain.setValueAtTime(.0001, start);
+
+                envelope.gain.exponentialRampToValueAtTime(
+                    volume,
+                    start + 2.8
+                );
+
+                envelope.gain.setValueAtTime(
+                    volume * .82,
+                    start + duration * .58
+                );
+
+                envelope.gain.exponentialRampToValueAtTime(
+                    .0001,
+                    start + duration
+                );
+
+                const panner = context.createStereoPanner
+                    ? context.createStereoPanner()
+                    : context.createGain();
+
+                if (panner.pan) {
+                    panner.pan.value = pan;
+                }
+
+                envelope.connect(panner);
+                panner.connect(this.bus);
+
+                const frequency = this.frequency(midi);
+
+                [-4, 4].forEach((detune, index) => {
+                    const oscillator = context.createOscillator();
+
+                    oscillator.type =
+                        index === 0 ? "sine" : "triangle";
+
+                    oscillator.frequency.value = frequency;
+                    oscillator.detune.value = detune;
+
+                    const layerGain = context.createGain();
+
+                    layerGain.gain.value =
+                        index === 0 ? .75 : .25;
+
+                    oscillator.connect(layerGain);
+                    layerGain.connect(envelope);
+
+                    oscillator.start(start);
+                    oscillator.stop(start + duration + .1);
+
+                    oscillator.onended = () => {
+                        oscillator.disconnect();
+                        layerGain.disconnect();
+
+                        if (index === 1) {
+                            envelope.disconnect();
+                            panner.disconnect();
+                        }
+                    };
+                });
+            }
+
+            createBell(midi, start) {
+                const context = this.context;
+
+                const oscillator = context.createOscillator();
+                const envelope = context.createGain();
+
+                oscillator.type = "sine";
+                oscillator.frequency.value = this.frequency(midi);
+
+                const panner = context.createStereoPanner
+                    ? context.createStereoPanner()
+                    : context.createGain();
+
+                if (panner.pan) {
+                    panner.pan.value = random(-.65, .65);
+                }
+
+                envelope.gain.setValueAtTime(.0001, start);
+
+                envelope.gain.exponentialRampToValueAtTime(
+                    random(.018, .037),
+                    start + .14
+                );
+
+                envelope.gain.exponentialRampToValueAtTime(
+                    .0001,
+                    start + 5.8
+                );
+
+                oscillator.connect(envelope);
+                envelope.connect(panner);
+                panner.connect(this.bus);
+
+                oscillator.start(start);
+                oscillator.stop(start + 6);
+
+                oscillator.onended = () => {
+                    oscillator.disconnect();
+                    envelope.disconnect();
+                    panner.disconnect();
+                };
+            }
+
+            scheduleChord(start) {
+                const chord = this.chords[this.chordIndex];
+
+                chord.forEach((note, index) => {
+                    this.createPad(
+                        note,
+                        start + index * .16,
+                        13.5,
+                        index < 2 ? .11 : .061,
+                        random(-.45, .45)
+                    );
+                });
+
+                // Sparse, evolving high notes
+
+                const melody = [
+                    chord[2] + 12,
+                    chord[3] + 12,
+                    chord[4],
+                    chord[4] + 12
+                ];
+
+                this.createBell(
+                    melody[Math.floor(Math.random() * melody.length)],
+                    start + random(1.5, 3.2)
+                );
+
+                if (Math.random() > .25) {
+                    this.createBell(
+                        melody[Math.floor(Math.random() * melody.length)],
+                        start + random(5, 7.5)
+                    );
+                }
+
+                this.chordIndex =
+                    (this.chordIndex + 1) % this.chords.length;
+            }
+
+            schedule() {
+                if (!this.playing || !this.context) return;
+
+                const now = this.context.currentTime;
+
+                if (this.nextChordTime < now - .5) {
+                    this.nextChordTime = now + .05;
+                }
+
+                while (this.nextChordTime < now + 2) {
+                    this.scheduleChord(this.nextChordTime);
+                    this.nextChordTime += 9.6;
+                }
+            }
+
+            setVolume(value) {
+                if (!this.master || !this.context) return;
+
+                const now = this.context.currentTime;
+
+                const gain = Math.pow(value / 100, 1.6) * .85;
+
+                this.master.gain.cancelScheduledValues(now);
+
+                this.master.gain.setTargetAtTime(
+                    gain,
+                    now,
+                    .08
+                );
+            }
+
+            async play() {
+                this.initialize();
+
+                await this.context.resume();
+
+                this.playing = true;
+
+                this.setVolume(
+                    muted ? 0 : Number(volumeSlider.value)
+                );
+
+                this.schedule();
+
+                clearInterval(this.scheduler);
+
+                this.scheduler = setInterval(() => {
+                    this.schedule();
+                }, 750);
+            }
+
+            async pause() {
+                if (!this.context) return;
+
+                this.playing = false;
+
+                clearInterval(this.scheduler);
+
+                await this.context.suspend();
+            }
+        }
+
+        /* ========================================
+           AUDIO PLAYER UI
+        ======================================== */
+
+        const ambient = new AmbientEngine();
+
+        const playButton = $("#playButton");
+        const playIcon = $("#playIcon");
+
+        const muteButton = $("#muteButton");
+        const volumeIcon = $("#volumeIcon");
+        const volumeSlider = $("#volume");
+
+        const equalizerBars = $$("#equalizer span");
+
+        let muted = false;
+        let audioFailed = false;
+        let audioBusy = false;
+
+        let frequencyData = null;
+        let visualizerFrame = null;
+
+        const savedVolume = Number(
+            storage.get("avatoch-volume", "35")
+        );
+
+        volumeSlider.value = Number.isFinite(savedVolume)
+            ? clamp(savedVolume, 0, 100)
+            : 35;
+
+        function updatePlayerUI() {
+            const t = translations[language];
+
+            playIcon.setAttribute(
+                "href",
+                ambient.playing ? "#i-pause" : "#i-play"
+            );
+
+            playButton.setAttribute(
+                "aria-label",
+                ambient.playing ? t.pause : t.play
+            );
+
+            const silent =
+                muted || Number(volumeSlider.value) === 0;
+
+            volumeIcon.setAttribute(
+                "href",
+                silent ? "#i-muted" : "#i-volume"
+            );
+
+            muteButton.setAttribute(
+                "aria-label",
+                silent ? t.unmute : t.mute
+            );
+
+            volumeSlider.setAttribute(
+                "aria-label",
+                t.volume
+            );
+
+            volumeSlider.style.setProperty(
+                "--volume",
+                `${volumeSlider.value}%`
+            );
+
+            $("#trackType").textContent = audioFailed
+                ? t.audioUnavailable
+                : "GENERATIVE AMBIENT";
+        }
+
+        function drawVisualizer() {
+            if (
+                !ambient.playing ||
+                !ambient.analyser ||
+                reducedMotion
+            ) {
+                equalizerBars.forEach(bar => {
+                    bar.style.height = "3px";
+                });
+
+                visualizerFrame = null;
+                return;
+            }
+
+            if (!frequencyData) {
+                frequencyData = new Uint8Array(
+                    ambient.analyser.frequencyBinCount
+                );
+            }
+
+            ambient.analyser.getByteFrequencyData(frequencyData);
+
+            const bands = [
+                [40, 95],
+                [95, 155],
+                [155, 230],
+                [230, 330],
+                [330, 520],
+                [520, 900]
+            ];
+
+            const binSize =
+                ambient.context.sampleRate /
+                ambient.analyser.fftSize;
+
+            equalizerBars.forEach((bar, index) => {
+                const [low, high] = bands[index];
+
+                const start = Math.floor(low / binSize);
+                const end = Math.ceil(high / binSize);
+
+                let peak = 0;
+
+                for (let bin = start; bin <= end; bin++) {
+                    peak = Math.max(
+                        peak,
+                        frequencyData[bin] || 0
+                    );
+                }
+
+                const barHeight = muted ||
+                    Number(volumeSlider.value) === 0
+                    ? 3
+                    : 3 + Math.pow(peak / 255, 1.25) * 20;
+
+                bar.style.height = `${barHeight}px`;
+            });
+
+            visualizerFrame =
+                requestAnimationFrame(drawVisualizer);
+        }
+
+        function startVisualizer() {
+            if (visualizerFrame === null && !reducedMotion) {
+                visualizerFrame =
+                    requestAnimationFrame(drawVisualizer);
+            }
+        }
+
+        async function toggleAudio() {
+            if (audioBusy) return;
+
+            audioBusy = true;
+
+            try {
+                if (ambient.playing) {
+                    await ambient.pause();
+                } else {
+                    await ambient.play();
+
+                    audioFailed = false;
+                    startVisualizer();
+                }
+            } catch (error) {
+                console.warn("Audio unavailable:", error);
+
+                audioFailed = true;
+                ambient.playing = false;
+            } finally {
+                audioBusy = false;
+                updatePlayerUI();
+            }
+        }
+
+        playButton.addEventListener("click", toggleAudio);
+
+        volumeSlider.addEventListener("input", () => {
+            muted = false;
+
+            const value = Number(volumeSlider.value);
+
+            ambient.setVolume(value);
+
+            storage.set("avatoch-volume", String(value));
+
+            updatePlayerUI();
+        });
+
+        muteButton.addEventListener("click", () => {
+            if (Number(volumeSlider.value) === 0) {
+                volumeSlider.value = 35;
+                muted = false;
+
+                storage.set("avatoch-volume", "35");
+            } else {
+                muted = !muted;
+            }
+
+            ambient.setVolume(
+                muted ? 0 : Number(volumeSlider.value)
+            );
+
+            updatePlayerUI();
+        });
+
+        /* ========================================
+           ENTER EXPERIENCE
+        ======================================== */
+
+        const intro = $("#intro");
+
+        let entered = false;
+
+        function enterWebsite() {
+            if (entered) return;
+
+            entered = true;
+
+            // Start audio directly from the user's gesture.
+            toggleAudio();
+
+            intro.classList.add("leaving");
+
+            document.body.classList.remove("locked");
+            document.body.classList.add("entered");
+
+            $("#main").removeAttribute("inert");
+            $("#topbar").removeAttribute("inert");
+            $("#player").removeAttribute("inert");
+
+            $("#profileTitle").focus({
+                preventScroll: true
+            });
+
+            setTimeout(() => {
+                intro.remove();
+            }, reducedMotion ? 30 : 950);
+        }
+
+        intro.addEventListener("click", enterWebsite);
+
+        document.addEventListener("keydown", event => {
+            if (
+                !entered &&
+                (event.key === "Enter" || event.key === " ")
+            ) {
+                event.preventDefault();
+                enterWebsite();
+            }
+        });
+
+        /* ========================================
+           INITIALIZATION
+        ======================================== */
+
+        setLanguage(language);
+        updatePlayerUI();
+
+    </script>
+
+</body>
+</html>
