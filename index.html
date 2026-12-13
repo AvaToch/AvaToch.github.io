@@ -13,8 +13,10 @@
     <meta property="og:description" content="Windows Systems, Automation & Native Applications.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://avatoch.github.io/">
+    <meta property="og:image" content="https://avatars.githubusercontent.com/u/262171349?v=4">
 
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23121215'/%3E%3Cpath d='M10 49L29 12H35L54 49H45L32 23L19 49Z' fill='%23f4f4f5'/%3E%3Cpath d='M28 42L32 34L36 42Z' fill='%23f4f4f5'/%3E%3C/svg%3E">
+    <link rel="icon" href="https://avatars.githubusercontent.com/u/262171349?v=4">
+    <link rel="preload" as="image" href="https://avatars.githubusercontent.com/u/262171349?v=4">
 
     <style>
         /* ========================================
@@ -29,15 +31,15 @@
             --secondary: #a1a1aa;
             --text: #f4f4f5;
 
-            --line: rgba(255, 255, 255, 0.085);
-            --glass: rgba(18, 18, 21, 0.78);
-            --hover: rgba(255, 255, 255, 0.065);
+            --line: rgba(255, 255, 255, .085);
+            --glass: rgba(18, 18, 21, .78);
+            --hover: rgba(255, 255, 255, .065);
 
-            --sans: -apple-system, BlinkMacSystemFont, "Segoe UI",
-                    Arial, sans-serif;
+            --sans: -apple-system, BlinkMacSystemFont,
+                    "Segoe UI", Arial, sans-serif;
 
-            --mono: "SFMono-Regular", Consolas, "Liberation Mono",
-                    monospace;
+            --mono: "SFMono-Regular", Consolas,
+                    "Liberation Mono", monospace;
 
             --ease: cubic-bezier(.22, 1, .36, 1);
         }
@@ -112,7 +114,7 @@
         a:focus-visible,
         input:focus-visible {
             outline: 1px solid var(--text);
-            outline-offset: 5px;
+            outline-offset: 4px;
         }
 
         svg {
@@ -174,6 +176,7 @@
             inset: 0;
             pointer-events: none;
             z-index: 1;
+
             background: radial-gradient(
                 ellipse at center,
                 transparent 35%,
@@ -206,6 +209,7 @@
             background: rgba(9,9,11,.82);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
+
             transition:
                 opacity .85s var(--ease),
                 visibility .85s,
@@ -376,7 +380,7 @@
             padding: 4px;
             border: 1px solid var(--line);
             border-radius: 12px;
-            background: rgba(18,18,21,.75);
+            background: rgba(18,18,21,.8);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
         }
@@ -412,14 +416,15 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 95px 24px 115px;
+            padding: 95px 24px 120px;
             perspective: 1400px;
         }
 
         .card-wrap {
-            width: min(100%, 740px);
+            width: min(100%, 780px);
             opacity: 0;
             transform: translateY(35px) scale(.975);
+
             transition:
                 opacity 1s var(--ease),
                 transform 1s var(--ease);
@@ -469,11 +474,13 @@
             z-index: -1;
             opacity: 0;
             pointer-events: none;
+
             background: radial-gradient(
                 440px circle at var(--mx) var(--my),
                 rgba(255,255,255,.075),
                 transparent 75%
             );
+
             transition: opacity .5s ease;
         }
 
@@ -489,6 +496,7 @@
             right: 15%;
             height: 1px;
             pointer-events: none;
+
             background: linear-gradient(
                 90deg,
                 transparent,
@@ -519,56 +527,67 @@
 
         .avatar {
             position: relative;
-            width: 104px;
-            height: 104px;
+            width: 108px;
+            height: 108px;
             flex-shrink: 0;
-            border-radius: 27px;
-            display: grid;
-            place-items: center;
-            background:
-                linear-gradient(
-                    145deg,
-                    #27272a,
-                    #121215 60%,
-                    #0d0d0f
-                );
-            border: 1px solid rgba(255,255,255,.13);
+            border-radius: 28px;
+            padding: 3px;
+
+            background: linear-gradient(
+                145deg,
+                rgba(244,244,245,.75),
+                rgba(113,113,122,.25) 45%,
+                rgba(244,244,245,.3)
+            );
+
             box-shadow:
-                0 12px 35px rgba(0,0,0,.35),
-                inset 0 1px 0 rgba(255,255,255,.08);
-            transition: transform .5s var(--ease);
+                0 12px 35px rgba(0,0,0,.4),
+                0 0 30px rgba(255,255,255,.035);
+
+            transition:
+                transform .5s var(--ease),
+                box-shadow .5s var(--ease);
         }
 
         .avatar:hover {
-            transform: translateY(-4px) rotate(-4deg);
+            transform: translateY(-4px) rotate(-3deg);
+            box-shadow:
+                0 18px 40px rgba(0,0,0,.5),
+                0 0 32px rgba(255,255,255,.1);
         }
 
-        .avatar::before {
-            content: "";
+        .avatar-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            border-radius: 25px;
+            background: #121215;
+            border: 2px solid #121215;
+        }
+
+        .avatar-image {
             position: absolute;
             inset: 0;
-            border-radius: inherit;
-            opacity: .22;
-            background-image:
-                linear-gradient(
-                    rgba(255,255,255,.08) 1px,
-                    transparent 1px
-                ),
-                linear-gradient(
-                    90deg,
-                    rgba(255,255,255,.08) 1px,
-                    transparent 1px
-                );
-            background-size: 12px 12px;
-            mask-image: linear-gradient(135deg, black, transparent);
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            object-position: center;
+            filter: grayscale(100%) contrast(1.04);
+            transition: transform .65s var(--ease);
         }
 
-        .avatar-logo {
-            width: 62px;
-            height: 62px;
-            position: relative;
-            color: var(--text);
-            filter: drop-shadow(0 4px 12px rgba(255,255,255,.12));
+        .avatar:hover .avatar-image {
+            transform: scale(1.08);
+        }
+
+        .avatar-fallback {
+            width: 52px;
+            height: 52px;
+            color: var(--secondary);
         }
 
         .avatar-badge {
@@ -620,6 +639,7 @@
             display: flex;
             align-items: center;
             gap: 12px;
+            outline: none;
         }
 
         .cursor {
@@ -657,7 +677,8 @@
 
         .divider {
             height: 1px;
-            margin: 28px 0;
+            margin: 27px 0;
+
             background: linear-gradient(
                 90deg,
                 transparent,
@@ -665,6 +686,198 @@
                 rgba(255,255,255,.1) 90%,
                 transparent
             );
+        }
+
+        /* ========================================
+           GITHUB PORTFOLIO BANNER
+        ======================================== */
+
+        .github-wrapper {
+            margin-top: 28px;
+        }
+
+        .github-banner {
+            --px: 50%;
+            --py: 50%;
+
+            position: relative;
+            isolation: isolate;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,.24);
+            border-radius: 19px;
+
+            background:
+                linear-gradient(
+                    115deg,
+                    rgba(255,255,255,.115),
+                    rgba(255,255,255,.045)
+                );
+
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,.09),
+                0 8px 22px rgba(0,0,0,.15);
+
+            transition:
+                transform .45s var(--ease),
+                border-color .4s ease,
+                box-shadow .4s ease,
+                background .4s ease;
+        }
+
+        .github-banner::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0;
+
+            background: radial-gradient(
+                320px circle at var(--px) var(--py),
+                rgba(255,255,255,.15),
+                transparent 75%
+            );
+
+            transition: opacity .4s ease;
+        }
+
+        .github-banner::after {
+            content: "";
+            position: absolute;
+            top: -100%;
+            left: -65%;
+            width: 35%;
+            height: 300%;
+            pointer-events: none;
+            transform: rotate(24deg);
+
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255,255,255,.09),
+                transparent
+            );
+
+            transition: left .9s var(--ease);
+        }
+
+        .github-banner:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255,255,255,.5);
+
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,.12),
+                0 16px 35px rgba(0,0,0,.3),
+                0 0 30px rgba(255,255,255,.035);
+        }
+
+        .github-banner:hover::before {
+            opacity: 1;
+        }
+
+        .github-banner:hover::after {
+            left: 135%;
+        }
+
+        .github-banner:active {
+            transform: scale(.985);
+        }
+
+        .github-icon {
+            width: 52px;
+            height: 52px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            background: var(--text);
+            color: var(--bg);
+
+            box-shadow: 0 5px 18px rgba(0,0,0,.2);
+
+            transition: transform .45s var(--ease);
+        }
+
+        .github-icon .icon {
+            width: 29px;
+            height: 29px;
+        }
+
+        .github-banner:hover .github-icon {
+            transform: scale(1.08) rotate(-5deg);
+        }
+
+        .github-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .github-title {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            column-gap: 8px;
+            row-gap: 4px;
+            font-size: 17px;
+            font-weight: 600;
+            letter-spacing: -.5px;
+            line-height: 1.4;
+        }
+
+        .github-dot {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .github-url {
+            color: #bdbdc5;
+            font: 12px var(--mono);
+            letter-spacing: 0;
+        }
+
+        .github-description {
+            display: block;
+            margin-top: 5px;
+            color: var(--secondary);
+            font-size: 12.5px;
+            line-height: 1.55;
+            transition: color .3s ease;
+        }
+
+        .github-banner:hover .github-description {
+            color: #d4d4d8;
+        }
+
+        .github-arrow {
+            width: 35px;
+            height: 35px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            border: 1px solid rgba(255,255,255,.13);
+            background: rgba(255,255,255,.035);
+            color: #d4d4d8;
+
+            transition:
+                background .35s ease,
+                color .35s ease,
+                transform .4s var(--ease);
+        }
+
+        .github-arrow .icon {
+            width: 19px;
+            height: 19px;
+        }
+
+        .github-banner:hover .github-arrow {
+            background: var(--text);
+            color: var(--bg);
+            transform: translate(2px, -2px);
         }
 
         /* ========================================
@@ -727,6 +940,7 @@
             font: 12px var(--mono);
             line-height: 1.4;
             cursor: default;
+
             transition:
                 transform .32s var(--ease),
                 background .32s ease,
@@ -762,7 +976,7 @@
         }
 
         /* ========================================
-           PROJECT CARDS
+           FEATURED PROJECTS
         ======================================== */
 
         .projects {
@@ -776,14 +990,16 @@
             --py: 50%;
 
             position: relative;
+            isolation: isolate;
             display: flex;
             flex-direction: column;
-            min-height: 170px;
+            min-height: 225px;
             padding: 17px;
             overflow: hidden;
             border-radius: 17px;
             background: rgba(255,255,255,.025);
             border: 1px solid var(--line);
+
             transition:
                 transform .4s var(--ease),
                 border-color .4s ease,
@@ -795,13 +1011,16 @@
             content: "";
             position: absolute;
             inset: 0;
+            z-index: -1;
             pointer-events: none;
             opacity: 0;
+
             background: radial-gradient(
-                150px circle at var(--px) var(--py),
+                170px circle at var(--px) var(--py),
                 rgba(255,255,255,.09),
                 transparent
             );
+
             transition: opacity .4s ease;
         }
 
@@ -816,11 +1035,15 @@
             opacity: 1;
         }
 
+        .project:active {
+            transform: scale(.98);
+        }
+
         .project-top {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 18px;
+            margin-bottom: 17px;
         }
 
         .project-icon {
@@ -832,6 +1055,7 @@
             border-radius: 12px;
             color: #d4d4d8;
             background: rgba(255,255,255,.045);
+
             transition:
                 background .3s ease,
                 color .3s ease,
@@ -849,10 +1073,23 @@
             transform: scale(1.05);
         }
 
+        .project-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .project-index {
+            color: var(--muted);
+            font: 10px var(--mono);
+            letter-spacing: 1px;
+        }
+
         .project-arrow {
             width: 17px;
             height: 17px;
             color: var(--muted);
+
             transition:
                 transform .4s var(--ease),
                 color .3s ease;
@@ -874,16 +1111,50 @@
             font-size: 12px;
             line-height: 1.55;
             color: var(--secondary);
+            margin-bottom: 17px;
+        }
+
+        .project-stack {
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,.07);
+        }
+
+        .project-stack span {
+            padding: 4px 6px;
+            border: 1px solid rgba(255,255,255,.065);
+            border-radius: 6px;
+            background: rgba(255,255,255,.03);
+            color: #a1a1aa;
+            font: 9px var(--mono);
+            line-height: 1.25;
+
+            transition:
+                color .3s ease,
+                background .3s ease,
+                border-color .3s ease;
+        }
+
+        .project:hover .project-stack span {
+            color: #d4d4d8;
+            background: rgba(255,255,255,.055);
+            border-color: rgba(255,255,255,.12);
         }
 
         .project-number {
             position: absolute;
-            bottom: -14px;
-            right: 2px;
+            bottom: -15px;
+            right: 5px;
+            z-index: -1;
             color: rgba(255,255,255,.022);
             font: 600 76px var(--mono);
             letter-spacing: -8px;
             pointer-events: none;
+            user-select: none;
             transition: color .4s ease;
         }
 
@@ -892,95 +1163,205 @@
         }
 
         /* ========================================
-           SOCIAL LINKS
+           DIRECT CONTACT
         ======================================== */
 
-        .contact-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-        }
-
-        .socials {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-        }
-
-        .social {
-            position: relative;
-            width: 44px;
-            height: 44px;
-            border-radius: 13px;
+        .contact-grid {
             display: grid;
-            place-items: center;
+            grid-template-columns: 1fr 1.25fr 1fr;
+            gap: 10px;
+        }
+
+        .contact {
+            --px: 50%;
+            --py: 50%;
+
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 14px 13px;
+            min-width: 0;
+            text-align: left;
             border: 1px solid var(--line);
+            border-radius: 15px;
             background: rgba(255,255,255,.025);
-            color: #a1a1aa;
+
             transition:
                 transform .35s var(--ease),
-                color .3s,
-                background .3s,
-                border-color .3s;
+                border-color .35s ease,
+                background .35s ease,
+                box-shadow .35s ease;
         }
 
-        .social .icon {
-            width: 20px;
-            height: 20px;
-        }
-
-        .social:not(.disabled):hover {
-            transform: translateY(-4px);
-            color: #09090b;
-            background: #f4f4f5;
-            border-color: #f4f4f5;
-        }
-
-        .social.disabled {
-            color: #52525b;
-            border-style: dashed;
-            cursor: not-allowed;
-            background: transparent;
-        }
-
-        .social::after {
-            content: attr(data-tooltip);
+        .contact::before {
+            content: "";
             position: absolute;
-            left: 50%;
-            bottom: calc(100% + 10px);
-            transform: translate(-50%, 5px);
-            padding: 7px 10px;
-            border: 1px solid var(--line);
-            border-radius: 7px;
-            background: #1b1b1e;
-            color: #e4e4e7;
-            font: 10px var(--mono);
-            white-space: nowrap;
+            inset: 0;
+            z-index: -1;
             pointer-events: none;
             opacity: 0;
-            transition: all .25s var(--ease);
-            z-index: 10;
+
+            background: radial-gradient(
+                150px circle at var(--px) var(--py),
+                rgba(255,255,255,.1),
+                transparent
+            );
+
+            transition: opacity .35s ease;
         }
 
-        .social:hover::after,
-        .social:focus-visible::after {
+        .contact:hover::before {
             opacity: 1;
-            transform: translate(-50%, 0);
         }
 
-        .contact-label {
-            font: 11px var(--mono);
-            color: var(--muted);
+        .contact:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255,255,255,.23);
+            background: rgba(255,255,255,.05);
+            box-shadow: 0 9px 20px rgba(0,0,0,.2);
+        }
+
+        .contact:active {
+            transform: scale(.97);
+        }
+
+        .contact-icon {
+            width: 35px;
+            height: 35px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: rgba(255,255,255,.05);
+            color: #d4d4d8;
+
+            transition:
+                color .3s ease,
+                background .3s ease,
+                transform .35s var(--ease);
+        }
+
+        .contact-icon .icon {
+            width: 19px;
+            height: 19px;
+        }
+
+        .contact:hover .contact-icon {
+            background: var(--text);
+            color: var(--bg);
+            transform: scale(1.05);
+        }
+
+        .contact-info {
             display: flex;
-            align-items: center;
-            gap: 8px;
-            text-align: right;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 0;
+            flex: 1;
         }
 
-        .contact-label .icon {
+        .contact-title {
+            font-size: 13px;
+            font-weight: 550;
+            letter-spacing: -.2px;
+            color: var(--text);
+        }
+
+        .contact-value {
+            color: var(--secondary);
+            font: 10px var(--mono);
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        .contact-action {
             width: 15px;
             height: 15px;
+            color: var(--muted);
+
+            transition:
+                color .3s ease,
+                transform .35s var(--ease);
+        }
+
+        .contact:hover .contact-action {
+            color: var(--text);
+        }
+
+        a.contact:hover .contact-action {
+            transform: translate(2px, -2px);
+        }
+
+        button.contact:hover .contact-action {
+            transform: scale(1.12);
+        }
+
+        .contact.copied {
+            background: rgba(255,255,255,.09);
+            border-color: rgba(255,255,255,.35);
+        }
+
+        .contact.copied .contact-action {
+            color: var(--text);
+        }
+
+        /* ========================================
+           MEDIA & GAMING
+        ======================================== */
+
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr) 1.35fr;
+            gap: 8px;
+        }
+
+        .media-link {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            padding: 13px 8px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            background: rgba(255,255,255,.022);
+            color: var(--secondary);
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+
+            transition:
+                color .35s ease,
+                background .35s ease,
+                border-color .35s ease,
+                transform .4s var(--ease),
+                box-shadow .35s ease;
+        }
+
+        .media-link .icon {
+            width: 18px;
+            height: 18px;
+            transition: transform .4s var(--ease);
+        }
+
+        .media-link:hover {
+            color: var(--bg);
+            background: var(--text);
+            border-color: var(--text);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 24px rgba(0,0,0,.23);
+        }
+
+        .media-link:hover .icon {
+            transform: scale(1.12);
+        }
+
+        .media-link:active {
+            transform: scale(.96);
         }
 
         /* ========================================
@@ -1011,6 +1392,104 @@
         }
 
         /* ========================================
+           TOAST NOTIFICATION
+        ======================================== */
+
+        .toast {
+            position: fixed;
+            bottom: 35px;
+            left: 50%;
+            z-index: 80;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            max-width: calc(100% - 32px);
+            padding: 13px 20px 13px 14px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 17px;
+            background: rgba(24,24,27,.94);
+            color: var(--text);
+
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+
+            box-shadow:
+                0 15px 50px rgba(0,0,0,.5),
+                inset 0 1px 0 rgba(255,255,255,.06);
+
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translate(-50%, 22px) scale(.95);
+
+            transition:
+                opacity .35s var(--ease),
+                transform .45s var(--ease),
+                visibility .35s;
+        }
+
+        .toast.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, 0) scale(1);
+        }
+
+        .toast-icon {
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--text);
+            color: var(--bg);
+            flex-shrink: 0;
+        }
+
+        .toast-icon .icon {
+            width: 17px;
+            height: 17px;
+            stroke-width: 2.4;
+        }
+
+        .toast.visible .toast-icon {
+            animation: toastPop .5s var(--ease);
+        }
+
+        .toast-content {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .toast-title {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .toast-value {
+            font: 11px var(--mono);
+            color: var(--secondary);
+            overflow-wrap: anywhere;
+        }
+
+        .toast-progress {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 2px;
+            background: rgba(255,255,255,.5);
+            transform-origin: left;
+            transform: scaleX(0);
+        }
+
+        .toast.visible .toast-progress {
+            animation: toastProgress 2.5s linear forwards;
+        }
+
+        /* ========================================
            AUDIO PLAYER
         ======================================== */
 
@@ -1031,6 +1510,7 @@
             box-shadow: 0 10px 35px rgba(0,0,0,.3);
             opacity: 0;
             transform: translateY(18px);
+
             transition:
                 opacity .85s var(--ease),
                 transform .85s var(--ease),
@@ -1050,6 +1530,7 @@
         .play-button {
             width: 36px;
             height: 36px;
+            flex-shrink: 0;
             border-radius: 11px;
             background: var(--text);
             color: var(--bg);
@@ -1141,6 +1622,8 @@
             width: 64px;
             height: 3px;
             border-radius: 5px;
+            cursor: pointer;
+
             background: linear-gradient(
                 to right,
                 #e4e4e7 0%,
@@ -1148,7 +1631,6 @@
                 #3f3f46 var(--volume),
                 #3f3f46 100%
             );
-            cursor: pointer;
         }
 
         .volume::-webkit-slider-thumb {
@@ -1222,9 +1704,39 @@
             }
         }
 
+        @keyframes toastPop {
+            0% {
+                transform: scale(.5);
+            }
+
+            65% {
+                transform: scale(1.15);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes toastProgress {
+            from {
+                transform: scaleX(1);
+            }
+
+            to {
+                transform: scaleX(0);
+            }
+        }
+
         /* ========================================
            RESPONSIVE
         ======================================== */
+
+        @media (max-width: 1100px) {
+            .toast {
+                bottom: 105px;
+            }
+        }
 
         @media (max-width: 850px) {
             .topbar {
@@ -1241,6 +1753,50 @@
             .profile-card {
                 padding: 28px;
                 border-radius: 25px;
+            }
+
+            .contact {
+                gap: 9px;
+                padding: 13px 11px;
+            }
+
+            .contact-icon {
+                width: 31px;
+                height: 31px;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .contact-grid {
+                grid-template-columns: 1fr;
+                gap: 9px;
+            }
+
+            .contact {
+                padding: 13px 15px;
+                gap: 13px;
+            }
+
+            .contact-icon {
+                width: 38px;
+                height: 38px;
+            }
+
+            .contact-value {
+                font-size: 11px;
+            }
+
+            .media-grid {
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+            }
+
+            .media-link {
+                grid-column: span 2;
+            }
+
+            .media-link:nth-child(4),
+            .media-link:nth-child(5) {
+                grid-column: span 3;
             }
         }
 
@@ -1269,14 +1825,13 @@
             }
 
             .avatar {
-                width: 93px;
-                height: 93px;
-                border-radius: 24px;
+                width: 100px;
+                height: 100px;
+                border-radius: 26px;
             }
 
-            .avatar-logo {
-                width: 55px;
-                height: 55px;
+            .avatar-inner {
+                border-radius: 23px;
             }
 
             .eyebrow,
@@ -1306,6 +1861,59 @@
                 display: none;
             }
 
+            .github-wrapper {
+                margin-top: 24px;
+            }
+
+            .github-banner {
+                padding: 16px;
+                gap: 13px;
+                border-radius: 17px;
+            }
+
+            .github-icon {
+                width: 43px;
+                height: 43px;
+                border-radius: 13px;
+            }
+
+            .github-icon .icon {
+                width: 25px;
+                height: 25px;
+            }
+
+            .github-title {
+                font-size: 15px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 3px;
+            }
+
+            .github-dot {
+                display: none;
+            }
+
+            .github-url {
+                font-size: 10px;
+            }
+
+            .github-description {
+                margin-top: 7px;
+                font-size: 11px;
+                line-height: 1.5;
+            }
+
+            .github-arrow {
+                width: 28px;
+                height: 28px;
+                border-radius: 8px;
+            }
+
+            .github-arrow .icon {
+                width: 16px;
+                height: 16px;
+            }
+
             .divider {
                 margin: 24px 0;
             }
@@ -1330,10 +1938,10 @@
 
             .project {
                 display: grid;
-                grid-template-columns: 42px 1fr 18px;
-                grid-template-rows: auto auto;
-                column-gap: 14px;
-                row-gap: 4px;
+                grid-template-columns: 42px 1fr auto;
+                grid-template-rows: auto auto auto;
+                column-gap: 13px;
+                row-gap: 5px;
                 align-items: center;
                 min-height: 0;
                 padding: 16px;
@@ -1348,9 +1956,10 @@
                 grid-row: 1 / 3;
             }
 
-            .project-arrow {
+            .project-meta {
                 grid-column: 3;
-                grid-row: 1 / 3;
+                grid-row: 1;
+                gap: 6px;
             }
 
             .project h3 {
@@ -1360,26 +1969,35 @@
             }
 
             .project p {
-                grid-column: 2;
+                grid-column: 2 / 4;
                 grid-row: 2;
+                margin-bottom: 0;
+            }
+
+            .project-stack {
+                grid-column: 1 / 4;
+                grid-row: 3;
+                margin-top: 8px;
+                padding-top: 12px;
+            }
+
+            .project-stack span {
+                font-size: 10px;
             }
 
             .project-number {
                 display: none;
             }
 
-            .contact-row {
-                flex-direction: column;
-                gap: 14px;
+            .media-link {
+                padding: 13px 6px;
+                gap: 6px;
+                font-size: 11px;
             }
 
-            .contact-label {
-                order: -1;
-            }
-
-            .socials {
-                gap: 10px;
-                justify-content: center;
+            .media-link .icon {
+                width: 17px;
+                height: 17px;
             }
 
             .footer {
@@ -1402,9 +2020,15 @@
             body.entered .player {
                 transform: translate(-50%, 0);
             }
+
+            .toast {
+                bottom: calc(
+                    90px + env(safe-area-inset-bottom)
+                );
+            }
         }
 
-        @media (max-width: 365px) {
+        @media (max-width: 390px) {
             .profile-card {
                 padding: 21px 15px;
             }
@@ -1413,18 +2037,45 @@
                 display: none;
             }
 
-            .social {
-                width: 40px;
-                height: 40px;
-            }
-
-            .socials {
-                gap: 7px;
-            }
-
             .tech {
                 font-size: 10px;
                 gap: 6px;
+            }
+
+            .github-banner {
+                padding: 14px 12px;
+                gap: 10px;
+            }
+
+            .github-icon {
+                width: 36px;
+                height: 36px;
+                border-radius: 11px;
+            }
+
+            .github-icon .icon {
+                width: 22px;
+                height: 22px;
+            }
+
+            .github-arrow {
+                width: 23px;
+                height: 23px;
+            }
+
+            .github-title {
+                font-size: 14px;
+            }
+
+            .media-link {
+                flex-direction: column;
+                gap: 7px;
+                font-size: 10px;
+            }
+
+            .media-link .icon {
+                width: 19px;
+                height: 19px;
             }
 
             .player {
@@ -1438,12 +2089,18 @@
             .player-divider {
                 display: none;
             }
+
+            .enter-label {
+                font-size: 10px;
+                letter-spacing: 2px;
+            }
         }
 
         @media (pointer: coarse) {
             .profile-card::before,
             .project::before,
-            .social::after {
+            .contact::before,
+            .github-banner::before {
                 display: none;
             }
 
@@ -1484,16 +2141,13 @@
          aria-hidden="true">
 
         <symbol id="i-logo" viewBox="0 0 64 64">
-            <path
-                fill="currentColor"
-                d="M5 52L27 9H37L59 52H48L32 21L16 52Z"/>
-            <path
-                fill="currentColor"
-                d="M25 45L32 31L39 45Z"/>
-            <path
-                fill="currentColor"
-                opacity=".35"
-                d="M27 49H37L39 53H25Z"/>
+            <path fill="currentColor"
+                  d="M5 52L27 9H37L59 52H48L32 21L16 52Z"/>
+            <path fill="currentColor"
+                  d="M25 45L32 31L39 45Z"/>
+            <path fill="currentColor"
+                  opacity=".35"
+                  d="M27 49H37L39 53H25Z"/>
         </symbol>
 
         <symbol id="i-terminal" viewBox="0 0 24 24">
@@ -1547,6 +2201,11 @@
             <path d="M3 10v4M7 6v12M11 3v18M15 8v8M19 5v14M23 10v4"/>
         </symbol>
 
+        <symbol id="i-keyboard" viewBox="0 0 24 24">
+            <rect x="2" y="5" width="20" height="14" rx="3"/>
+            <path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/>
+        </symbol>
+
         <symbol id="i-pulse" viewBox="0 0 24 24">
             <path d="M2 12h5l3-8 4 16 3-8h5"/>
         </symbol>
@@ -1561,23 +2220,55 @@
             <path d="M6 18L18 6M6 6h12v12"/>
         </symbol>
 
+        <symbol id="i-copy" viewBox="0 0 24 24">
+            <rect x="8" y="8" width="13" height="13" rx="3"/>
+            <path d="M16 8V6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3h2"/>
+        </symbol>
+
+        <symbol id="i-check" viewBox="0 0 24 24">
+            <path d="M5 12l4 4L19 6"/>
+        </symbol>
+
+        <symbol id="i-error" viewBox="0 0 24 24">
+            <path d="M6 6l12 12M18 6L6 18"/>
+        </symbol>
+
+        <symbol id="i-contact" viewBox="0 0 24 24">
+            <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H5l-3 2 1.5-5A9 9 0 1 1 21 11.5Z"/>
+            <path d="M8 10h8M8 14h5"/>
+        </symbol>
+
+        <symbol id="i-gamepad" viewBox="0 0 24 24">
+            <path d="M6 6h12c2 0 3 2 3.5 5l1 6c.4 3-2.5 4-4.5 2l-3-3H9l-3 3c-2 2-5 1-4.5-2l1-6C3 8 4 6 6 6Z"/>
+            <path d="M6 11h4M8 9v4M16 11h.1M19 9h.1"/>
+        </symbol>
+
         <symbol id="i-mail" viewBox="0 0 24 24">
             <rect x="3" y="5" width="18" height="14" rx="3"/>
             <path d="M4 7l8 6 8-6"/>
         </symbol>
 
+        <symbol id="i-gmail" viewBox="0 0 24 24">
+            <path d="M3 19V5l9 7 9-7v14h-4v-6l-5 4-5-4v6Z"/>
+            <path d="M3 5l4 3v5M21 5l-4 3v5"/>
+        </symbol>
+
         <symbol id="i-github" viewBox="0 0 24 24">
-            <path
-                stroke="none"
-                fill="currentColor"
-                d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.23c-3.21.7-3.89-1.36-3.89-1.36-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.71 1.25 3.37.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/>
+            <path stroke="none"
+                  fill="currentColor"
+                  d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.23c-3.21.7-3.89-1.36-3.89-1.36-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.71 1.25 3.37.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/>
         </symbol>
 
         <symbol id="i-telegram" viewBox="0 0 24 24">
-            <path
-                stroke="none"
-                fill="currentColor"
-                d="M21.9 3.3c-.3-.3-.8-.4-1.4-.2L2.9 9.9c-1.2.5-1.2 1.1-.2 1.4l4.5 1.4L17.7 6c.5-.3 1-.1.6.2l-8.5 7.7-.3 4.6c.5 0 .7-.2 1-.5l2.2-2.1 4.6 3.4c.9.5 1.6.3 1.8-.9L22.2 4.8c.1-.7 0-1.2-.3-1.5Z"/>
+            <path stroke="none"
+                  fill="currentColor"
+                  d="M21.9 3.3c-.3-.3-.8-.4-1.4-.2L2.9 9.9c-1.2.5-1.2 1.1-.2 1.4l4.5 1.4L17.7 6c.5-.3 1-.1.6.2l-8.5 7.7-.3 4.6c.5 0 .7-.2 1-.5l2.2-2.1 4.6 3.4c.9.5 1.6.3 1.8-.9L22.2 4.8c.1-.7 0-1.2-.3-1.5Z"/>
+        </symbol>
+
+        <symbol id="i-discord" viewBox="0 0 24 24">
+            <path fill="currentColor"
+                  stroke="none"
+                  d="M20.32 4.37A19.8 19.8 0 0 0 15.44 3l-.6 1.25a18.27 18.27 0 0 0-5.68 0L8.55 3a19.4 19.4 0 0 0-4.88 1.37C.58 8.96-.25 13.43.16 17.84a19.6 19.6 0 0 0 6 3.16l1.22-2a12.7 12.7 0 0 1-1.9-.91l.47-.36a14.2 14.2 0 0 0 12.1 0l.47.36a12.7 12.7 0 0 1-1.9.91l1.22 2a19.6 19.6 0 0 0 6-3.16c.48-5.11-.82-9.54-3.52-13.47ZM8.02 15.26c-1.2 0-2.18-1.1-2.18-2.47s.96-2.48 2.18-2.48 2.2 1.12 2.18 2.48c0 1.37-.96 2.47-2.18 2.47Zm7.96 0c-1.2 0-2.18-1.1-2.18-2.47s.96-2.48 2.18-2.48 2.2 1.12 2.18 2.48c0 1.37-.96 2.47-2.18 2.47Z"/>
         </symbol>
 
         <symbol id="i-steam" viewBox="0 0 24 24">
@@ -1587,19 +2278,41 @@
             <path d="M2 13l6 2.5M10 19l6.5-7M8 13.5L12 7.5"/>
         </symbol>
 
-        <symbol id="i-discord" viewBox="0 0 24 24">
-            <path d="M8 5a18 18 0 0 0-4 1c-2 3-3 7-3 11a16 16 0 0 0 5 3l2-3M16 5a18 18 0 0 1 4 1c2 3 3 7 3 11a16 16 0 0 1-5 3l-2-3M6 8c4-2 8-2 12 0M6 16c4 2 8 2 12 0"/>
-            <ellipse cx="8.5" cy="12.5" rx="1.3" ry="1.8" fill="currentColor" stroke="none"/>
-            <ellipse cx="15.5" cy="12.5" rx="1.3" ry="1.8" fill="currentColor" stroke="none"/>
+        <symbol id="i-vrchat" viewBox="0 0 24 24">
+            <path d="M5 4h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H8l-4 3v-3a3 3 0 0 1-2-3V7a3 3 0 0 1 3-3Z"/>
+            <path d="M5.5 8.5l2.5 6 2.5-6M13 14.5v-6h2.5a1.7 1.7 0 0 1 0 3.4H13m2.5 0 2.5 2.6"/>
+        </symbol>
+
+        <symbol id="i-youtube" viewBox="0 0 24 24">
+            <path fill="currentColor"
+                  stroke="none"
+                  fill-rule="evenodd"
+                  d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/>
+        </symbol>
+
+        <symbol id="i-twitch" viewBox="0 0 24 24">
+            <path fill="currentColor"
+                  stroke="none"
+                  fill-rule="evenodd"
+                  d="M4 1 1 6v15h5v3h3l3-3h5l6-6V1H4Zm2 2h15v11l-4 4h-5l-3 3v-3H6V3Zm5 4h2v6h-2V7Zm5 0h2v6h-2V7Z"/>
+        </symbol>
+
+        <symbol id="i-donation" viewBox="0 0 24 24">
+            <path d="M12 21S3 15.4 3 8.7C3 5.6 5.2 4 7.7 4c1.9 0 3.3 1 4.3 2.6C13 5 14.4 4 16.3 4 18.8 4 21 5.6 21 8.7 21 15.4 12 21 12 21Z"/>
+            <path d="M8 12h2l1.3-3 1.7 6 1.3-3H16"/>
         </symbol>
 
         <symbol id="i-play" viewBox="0 0 24 24">
-            <path d="M7 4l13 8-13 8Z" fill="currentColor" stroke="none"/>
+            <path d="M7 4l13 8-13 8Z"
+                  fill="currentColor"
+                  stroke="none"/>
         </symbol>
 
         <symbol id="i-pause" viewBox="0 0 24 24">
-            <rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/>
-            <rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/>
+            <rect x="6" y="4" width="4" height="16" rx="1"
+                  fill="currentColor" stroke="none"/>
+            <rect x="14" y="4" width="4" height="16" rx="1"
+                  fill="currentColor" stroke="none"/>
         </symbol>
 
         <symbol id="i-volume" viewBox="0 0 24 24">
@@ -1617,6 +2330,7 @@
     ======================================= -->
 
     <canvas id="background" aria-hidden="true"></canvas>
+
     <div class="ambient-light" aria-hidden="true"></div>
     <div class="vignette" aria-hidden="true"></div>
     <div class="noise" aria-hidden="true"></div>
@@ -1626,15 +2340,18 @@
     ======================================= -->
 
     <button class="intro" id="intro" type="button">
+
         <span class="intro-content">
 
             <span class="intro-emblem">
+
                 <span class="orbit"></span>
                 <span class="orbit second"></span>
 
                 <svg viewBox="0 0 64 64" aria-hidden="true">
                     <use href="#i-logo"></use>
                 </svg>
+
             </span>
 
             <span class="intro-title">AvaToch</span>
@@ -1646,6 +2363,7 @@
         </span>
 
         <span class="intro-audio">
+
             <svg class="icon" aria-hidden="true">
                 <use href="#i-volume"></use>
             </svg>
@@ -1653,7 +2371,9 @@
             <span data-i18n="soundHint">
                 Sound experience enabled
             </span>
+
         </span>
+
     </button>
 
     <!-- ======================================
@@ -1702,34 +2422,59 @@
 
             <article class="profile-card" id="card">
 
-                <!-- PROFILE -->
+                <!-- PROFILE HEADER -->
 
                 <header class="profile-header reveal"
                         style="--delay:.35s">
 
-                    <div class="avatar" aria-hidden="true">
+                    <div class="avatar">
 
-                        <svg class="avatar-logo" viewBox="0 0 64 64">
-                            <use href="#i-logo"></use>
-                        </svg>
+                        <div class="avatar-inner">
 
-                        <div class="avatar-badge">
+                            <svg class="avatar-fallback"
+                                 viewBox="0 0 64 64"
+                                 aria-hidden="true">
+                                <use href="#i-logo"></use>
+                            </svg>
+
+                            <img
+                                class="avatar-image"
+                                id="avatarImage"
+                                src="https://avatars.githubusercontent.com/u/262171349?v=4"
+                                alt="AvaToch"
+                                width="108"
+                                height="108"
+                                fetchpriority="high"
+                                decoding="async"
+                                onerror="this.style.display='none'">
+
+                        </div>
+
+                        <div class="avatar-badge"
+                             aria-hidden="true">
+
                             <svg class="icon">
                                 <use href="#i-terminal"></use>
                             </svg>
+
                         </div>
 
                     </div>
 
                     <div class="identity">
 
-                        <div class="eyebrow" data-i18n="profile">
+                        <div class="eyebrow"
+                             data-i18n="profile">
                             Developer profile
                         </div>
 
                         <h1 tabindex="-1" id="profileTitle">
+
                             AvaToch
-                            <span class="cursor" aria-hidden="true"></span>
+
+                            <span class="cursor"
+                                  aria-hidden="true"></span>
+
                         </h1>
 
                         <p class="role" data-i18n="role">
@@ -1752,16 +2497,69 @@
 
                 </header>
 
+                <!-- GITHUB PORTFOLIO BANNER -->
+
+                <div class="github-wrapper reveal"
+                     style="--delay:.44s">
+
+                    <a class="github-banner spotlight"
+                       href="https://github.com/AvaToch"
+                       target="_blank"
+                       rel="noopener noreferrer">
+
+                        <span class="github-icon">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-github"></use>
+                            </svg>
+
+                        </span>
+
+                        <span class="github-content">
+
+                            <span class="github-title">
+
+                                <span>GitHub Portfolio</span>
+
+                                <span class="github-dot"
+                                      aria-hidden="true">•</span>
+
+                                <span class="github-url">
+                                    github.com/AvaToch
+                                </span>
+
+                            </span>
+
+                            <span class="github-description"
+                                  data-i18n="githubDescription">
+                                Main hub: full documentation, releases, and project architecture
+                            </span>
+
+                        </span>
+
+                        <span class="github-arrow">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-arrow"></use>
+                            </svg>
+
+                        </span>
+
+                    </a>
+
+                </div>
+
                 <div class="divider"></div>
 
-                <!-- TECH STACK -->
+                <!-- TECHNOLOGY STACK -->
 
                 <section class="section reveal"
-                         style="--delay:.48s">
+                         style="--delay:.53s">
 
                     <div class="section-heading">
 
                         <h2>
+
                             <svg class="icon" aria-hidden="true">
                                 <use href="#i-stack"></use>
                             </svg>
@@ -1769,6 +2567,7 @@
                             <span data-i18n="stack">
                                 Tech Stack
                             </span>
+
                         </h2>
 
                         <span class="section-index">[ 08 ]</span>
@@ -1861,14 +2660,15 @@
 
                 </section>
 
-                <!-- PROJECTS -->
+                <!-- FEATURED PROJECTS -->
 
                 <section class="section reveal"
-                         style="--delay:.61s">
+                         style="--delay:.62s">
 
                     <div class="section-heading">
 
                         <h2>
+
                             <svg class="icon" aria-hidden="true">
                                 <use href="#i-folder"></use>
                             </svg>
@@ -1876,6 +2676,7 @@
                             <span data-i18n="projects">
                                 Featured Projects
                             </span>
+
                         </h2>
 
                         <span class="section-index">[ 03 ]</span>
@@ -1884,42 +2685,59 @@
 
                     <div class="projects">
 
-                        <!-- VOIMA -->
+                        <!-- 01 / AUTOTYPER -->
 
-                        <a class="project"
-                           href="https://github.com/AvaToch/Voima"
+                        <a class="project spotlight"
+                           href="https://github.com/AvaToch/AutoTyper"
                            target="_blank"
                            rel="noopener noreferrer">
 
                             <div class="project-top">
 
                                 <div class="project-icon">
-                                    <svg class="icon" aria-hidden="true">
-                                        <use href="#i-audio"></use>
+
+                                    <svg class="icon"
+                                         aria-hidden="true">
+                                        <use href="#i-keyboard"></use>
                                     </svg>
+
                                 </div>
 
-                                <svg class="icon project-arrow"
-                                     aria-hidden="true">
-                                    <use href="#i-arrow"></use>
-                                </svg>
+                                <div class="project-meta">
+
+                                    <span class="project-index">01</span>
+
+                                    <svg class="icon project-arrow"
+                                         aria-hidden="true">
+                                        <use href="#i-arrow"></use>
+                                    </svg>
+
+                                </div>
 
                             </div>
 
-                            <h3>Voima</h3>
+                            <h3>AutoTyper</h3>
 
-                            <p data-i18n="voima">
-                                Native Audio Panel &amp; Soundpad for Windows 11
+                            <p data-i18n="autotyper">
+                                Send prepared text to a selected Windows window one line at a time
                             </p>
+
+                            <div class="project-stack">
+
+                                <span>Python</span>
+                                <span>WebView2</span>
+                                <span>Win32 API</span>
+
+                            </div>
 
                             <span class="project-number"
                                   aria-hidden="true">01</span>
 
                         </a>
 
-                        <!-- NETPULSE -->
+                        <!-- 02 / NETPULSE -->
 
-                        <a class="project"
+                        <a class="project spotlight"
                            href="https://github.com/AvaToch/NetPulse"
                            target="_blank"
                            rel="noopener noreferrer">
@@ -1927,15 +2745,24 @@
                             <div class="project-top">
 
                                 <div class="project-icon">
-                                    <svg class="icon" aria-hidden="true">
+
+                                    <svg class="icon"
+                                         aria-hidden="true">
                                         <use href="#i-pulse"></use>
                                     </svg>
+
                                 </div>
 
-                                <svg class="icon project-arrow"
-                                     aria-hidden="true">
-                                    <use href="#i-arrow"></use>
-                                </svg>
+                                <div class="project-meta">
+
+                                    <span class="project-index">02</span>
+
+                                    <svg class="icon project-arrow"
+                                         aria-hidden="true">
+                                        <use href="#i-arrow"></use>
+                                    </svg>
+
+                                </div>
 
                             </div>
 
@@ -1945,14 +2772,23 @@
                                 Windows System Monitor &amp; Diagnostic Toolkit
                             </p>
 
+                            <div class="project-stack">
+
+                                <span>Python</span>
+                                <span>Win32 API</span>
+                                <span>PresentMon</span>
+                                <span>psutil</span>
+
+                            </div>
+
                             <span class="project-number"
                                   aria-hidden="true">02</span>
 
                         </a>
 
-                        <!-- CYPHERHUD -->
+                        <!-- 03 / CYPHERHUD -->
 
-                        <a class="project"
+                        <a class="project spotlight"
                            href="https://github.com/AvaToch/CypherHUD"
                            target="_blank"
                            rel="noopener noreferrer">
@@ -1960,23 +2796,41 @@
                             <div class="project-top">
 
                                 <div class="project-icon">
-                                    <svg class="icon" aria-hidden="true">
+
+                                    <svg class="icon"
+                                         aria-hidden="true">
                                         <use href="#i-hud"></use>
                                     </svg>
+
                                 </div>
 
-                                <svg class="icon project-arrow"
-                                     aria-hidden="true">
-                                    <use href="#i-arrow"></use>
-                                </svg>
+                                <div class="project-meta">
+
+                                    <span class="project-index">03</span>
+
+                                    <svg class="icon project-arrow"
+                                         aria-hidden="true">
+                                        <use href="#i-arrow"></use>
+                                    </svg>
+
+                                </div>
 
                             </div>
 
                             <h3>CypherHUD</h3>
 
                             <p data-i18n="cypherhud">
-                                Voice AI Assistant &amp; Desktop Overlay
+                                Voice AI Assistant &amp; Desktop Overlay for Windows
                             </p>
+
+                            <div class="project-stack">
+
+                                <span>Python</span>
+                                <span>PySide6</span>
+                                <span>Gemini Live API</span>
+                                <span>Vosk</span>
+
+                            </div>
 
                             <span class="project-number"
                                   aria-hidden="true">03</span>
@@ -1989,92 +2843,230 @@
 
                 <div class="divider"></div>
 
-                <!-- CONTACTS -->
+                <!-- DIRECT CONTACT -->
 
-                <section class="contact-row reveal"
-                         style="--delay:.74s"
-                         aria-label="Contacts">
+                <section class="section reveal"
+                         style="--delay:.71s">
 
-                    <div class="socials">
+                    <div class="section-heading">
 
-                        <a class="social"
-                           href="https://github.com/AvaToch"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           aria-label="GitHub"
-                           data-tooltip="GitHub">
+                        <h2>
 
                             <svg class="icon" aria-hidden="true">
-                                <use href="#i-github"></use>
+                                <use href="#i-contact"></use>
                             </svg>
 
-                        </a>
+                            <span data-i18n="directContact">
+                                Direct Contact
+                            </span>
 
-                        <a class="social"
+                        </h2>
+
+                        <span class="section-index">[ 03 ]</span>
+
+                    </div>
+
+                    <div class="contact-grid">
+
+                        <!-- TELEGRAM -->
+
+                        <a class="contact spotlight"
                            href="https://t.me/avatoch"
                            target="_blank"
-                           rel="noopener noreferrer"
-                           aria-label="Telegram"
-                           data-tooltip="Telegram">
+                           rel="noopener noreferrer">
 
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-telegram"></use>
+                            <span class="contact-icon">
+
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="#i-telegram"></use>
+                                </svg>
+
+                            </span>
+
+                            <span class="contact-info">
+
+                                <span class="contact-title">
+                                    Telegram
+                                </span>
+
+                                <span class="contact-value">
+                                    @avatoch
+                                </span>
+
+                            </span>
+
+                            <svg class="icon contact-action"
+                                 aria-hidden="true">
+                                <use href="#i-arrow"></use>
                             </svg>
 
                         </a>
 
-                        <a class="social"
-                           href="mailto:ambroztimur@gmail.com"
-                           aria-label="Email"
-                           data-tooltip="Email">
+                        <!-- GMAIL / COPY ONLY -->
 
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-mail"></use>
+                        <button class="contact spotlight"
+                                type="button"
+                                data-copy="ambroztimur@gmail.com"
+                                data-service="Gmail"
+                                aria-label="Copy Gmail address">
+
+                            <span class="contact-icon">
+
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="#i-gmail"></use>
+                                </svg>
+
+                            </span>
+
+                            <span class="contact-info">
+
+                                <span class="contact-title">
+                                    Gmail
+                                </span>
+
+                                <span class="contact-value">
+                                    ambroztimur@gmail.com
+                                </span>
+
+                            </span>
+
+                            <svg class="icon contact-action"
+                                 aria-hidden="true">
+                                <use href="#i-copy"></use>
                             </svg>
 
-                        </a>
+                        </button>
 
-                        <!-- Replace with your Steam profile link -->
+                        <!-- DISCORD / COPY ONLY -->
 
-                        <span class="social disabled"
-                              aria-disabled="true"
-                              aria-label="Steam"
-                              data-service="Steam"
-                              data-tooltip="Steam - Coming soon">
+                        <button class="contact spotlight"
+                                type="button"
+                                data-copy="avatoch"
+                                data-service="Discord"
+                                aria-label="Copy Discord username">
+
+                            <span class="contact-icon">
+
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="#i-discord"></use>
+                                </svg>
+
+                            </span>
+
+                            <span class="contact-info">
+
+                                <span class="contact-title">
+                                    Discord
+                                </span>
+
+                                <span class="contact-value">
+                                    avatoch
+                                </span>
+
+                            </span>
+
+                            <svg class="icon contact-action"
+                                 aria-hidden="true">
+                                <use href="#i-copy"></use>
+                            </svg>
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+                <!-- MEDIA & GAMING -->
+
+                <section class="section reveal"
+                         style="--delay:.8s">
+
+                    <div class="section-heading">
+
+                        <h2>
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-gamepad"></use>
+                            </svg>
+
+                            <span data-i18n="media">
+                                Media &amp; Gaming
+                            </span>
+
+                        </h2>
+
+                        <span class="section-index">[ 05 ]</span>
+
+                    </div>
+
+                    <div class="media-grid">
+
+                        <a class="media-link"
+                           href="https://steamcommunity.com/profiles/76561199105700695/"
+                           target="_blank"
+                           rel="noopener noreferrer">
 
                             <svg class="icon" aria-hidden="true">
                                 <use href="#i-steam"></use>
                             </svg>
 
-                        </span>
+                            <span>Steam</span>
 
-                        <!-- Replace with your Discord profile link -->
+                        </a>
 
-                        <span class="social disabled"
-                              aria-disabled="true"
-                              aria-label="Discord"
-                              data-service="Discord"
-                              data-tooltip="Discord - Coming soon">
+                        <a class="media-link"
+                           href="https://vrchat.com/home/user/usr_358277af-55fd-4b52-ab73-97dc68f4e178"
+                           target="_blank"
+                           rel="noopener noreferrer">
 
                             <svg class="icon" aria-hidden="true">
-                                <use href="#i-discord"></use>
+                                <use href="#i-vrchat"></use>
                             </svg>
 
-                        </span>
+                            <span>VRChat</span>
+
+                        </a>
+
+                        <a class="media-link"
+                           href="https://www.youtube.com/channel/UC3isDxPQ6CGY-h6OAQko2Ag"
+                           target="_blank"
+                           rel="noopener noreferrer">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-youtube"></use>
+                            </svg>
+
+                            <span>YouTube</span>
+
+                        </a>
+
+                        <a class="media-link"
+                           href="https://www.twitch.tv/avatochoffical"
+                           target="_blank"
+                           rel="noopener noreferrer">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-twitch"></use>
+                            </svg>
+
+                            <span>Twitch</span>
+
+                        </a>
+
+                        <a class="media-link"
+                           href="https://www.donationalerts.com/r/avatoch"
+                           target="_blank"
+                           rel="noopener noreferrer">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="#i-donation"></use>
+                            </svg>
+
+                            <span>DonationAlerts</span>
+
+                        </a>
 
                     </div>
-
-                    <span class="contact-label">
-
-                        <svg class="icon" aria-hidden="true">
-                            <use href="#i-terminal"></use>
-                        </svg>
-
-                        <span data-i18n="connect">
-                            Get in touch
-                        </span>
-
-                    </span>
 
                 </section>
 
@@ -2083,7 +3075,7 @@
             <!-- FOOTER -->
 
             <footer class="footer reveal"
-                    style="--delay:.85s">
+                    style="--delay:.9s">
 
                 <span>
                     © <span id="year"></span> AvaToch
@@ -2106,6 +3098,38 @@
         </div>
 
     </main>
+
+    <!-- ======================================
+         TOAST NOTIFICATION
+    ======================================= -->
+
+    <div class="toast"
+         id="toast"
+         role="status"
+         aria-live="polite"
+         aria-atomic="true">
+
+        <span class="toast-icon">
+
+            <svg class="icon" aria-hidden="true">
+                <use id="toastIcon" href="#i-check"></use>
+            </svg>
+
+        </span>
+
+        <span class="toast-content">
+
+            <span class="toast-title" id="toastTitle">
+                Copied!
+            </span>
+
+            <span class="toast-value" id="toastValue"></span>
+
+        </span>
+
+        <span class="toast-progress" aria-hidden="true"></span>
+
+    </div>
 
     <!-- ======================================
          AUDIO PLAYER
@@ -2243,27 +3267,38 @@
                 education:
                     "2nd-Year Network & System Administration Student",
 
+                githubDescription:
+                    "Main hub: full documentation, releases, and project architecture",
+
                 stack: "Tech Stack",
+
                 projects: "Featured Projects",
 
-                voima:
-                    "Native Audio Panel & Soundpad for Windows 11",
+                autotyper:
+                    "Send prepared text to a selected Windows window one line at a time",
 
                 netpulse:
                     "Windows System Monitor & Diagnostic Toolkit",
 
                 cypherhud:
-                    "Voice AI Assistant & Desktop Overlay",
+                    "Voice AI Assistant & Desktop Overlay for Windows",
 
-                connect: "Get in touch",
+                directContact: "Direct Contact",
+
+                media: "Media & Gaming",
+
+                copied: "Copied!",
+                copyFailed: "Could not copy",
+                copy: "Copy",
+
                 footer: "Built with HTML, CSS & JS",
 
-                soon: "Coming soon",
                 play: "Play",
                 pause: "Pause",
                 mute: "Mute",
                 unmute: "Unmute",
                 volume: "Volume",
+
                 audioUnavailable: "AUDIO UNAVAILABLE"
             },
 
@@ -2279,27 +3314,38 @@
                 education:
                     "Студент 2-го курса сетевого и системного администрирования",
 
+                githubDescription:
+                    "Вся основная информация, документация, релизы и архитектура проектов",
+
                 stack: "Технологический стек",
+
                 projects: "Избранные проекты",
 
-                voima:
-                    "Нативная аудиопанель и саундпад для Windows 11",
+                autotyper:
+                    "Построчная отправка подготовленного текста в выбранное окно Windows",
 
                 netpulse:
                     "Мониторинг и диагностика системы Windows",
 
                 cypherhud:
-                    "Голосовой ИИ-ассистент и оверлей рабочего стола",
+                    "Голосовой ИИ-ассистент и оверлей рабочего стола для Windows",
 
-                connect: "Связаться со мной",
+                directContact: "Прямые контакты",
+
+                media: "Медиа и игры",
+
+                copied: "Скопировано!",
+                copyFailed: "Не удалось скопировать",
+                copy: "Скопировать",
+
                 footer: "Создано на HTML, CSS и JS",
 
-                soon: "Скоро",
                 play: "Воспроизвести",
                 pause: "Пауза",
                 mute: "Выключить звук",
                 unmute: "Включить звук",
                 volume: "Громкость",
+
                 audioUnavailable: "ЗВУК НЕДОСТУПЕН"
             }
         };
@@ -2330,17 +3376,21 @@
                 const active = button.dataset.lang === lang;
 
                 button.classList.toggle("active", active);
-                button.setAttribute("aria-pressed", String(active));
+
+                button.setAttribute(
+                    "aria-pressed",
+                    String(active)
+                );
             });
 
-            $$("[data-service]").forEach(element => {
+            $$("[data-copy]").forEach(button => {
                 const label =
-                    element.dataset.service +
-                    " - " +
-                    translations[lang].soon;
+                    `${translations[lang].copy} ` +
+                    `${button.dataset.service}: ` +
+                    `${button.dataset.copy}`;
 
-                element.dataset.tooltip = label;
-                element.setAttribute("aria-label", label);
+                button.setAttribute("aria-label", label);
+                button.setAttribute("title", label);
             });
 
             document.title = lang === "en"
@@ -2355,6 +3405,123 @@
         $$("[data-lang]").forEach(button => {
             button.addEventListener("click", () => {
                 setLanguage(button.dataset.lang);
+            });
+        });
+
+        /* ========================================
+           CLIPBOARD & TOAST NOTIFICATIONS
+        ======================================== */
+
+        const toast = $("#toast");
+        const toastTitle = $("#toastTitle");
+        const toastValue = $("#toastValue");
+        const toastIcon = $("#toastIcon");
+
+        let toastTimer = null;
+
+        const copyTimers = new WeakMap();
+
+        function showToast(value, success = true) {
+            clearTimeout(toastTimer);
+
+            toast.classList.remove("visible");
+
+            toastTitle.textContent = success
+                ? translations[language].copied
+                : translations[language].copyFailed;
+
+            toastValue.textContent = value;
+
+            toastIcon.setAttribute(
+                "href",
+                success ? "#i-check" : "#i-error"
+            );
+
+            // Restart the notification animation.
+            void toast.offsetWidth;
+
+            toast.classList.add("visible");
+
+            toastTimer = setTimeout(() => {
+                toast.classList.remove("visible");
+            }, 2500);
+        }
+
+        async function copyText(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                } catch {
+                    // Use the fallback if clipboard access fails.
+                }
+            }
+
+            const textarea = document.createElement("textarea");
+            const previousFocus = document.activeElement;
+
+            textarea.value = text;
+            textarea.setAttribute("readonly", "");
+
+            Object.assign(textarea.style, {
+                position: "fixed",
+                left: "-9999px",
+                top: "0",
+                opacity: "0",
+                fontSize: "16px",
+                pointerEvents: "none"
+            });
+
+            document.body.appendChild(textarea);
+
+            let success = false;
+
+            try {
+                textarea.focus({ preventScroll: true });
+                textarea.select();
+                textarea.setSelectionRange(0, text.length);
+
+                success = document.execCommand("copy");
+            } catch {
+                success = false;
+            } finally {
+                textarea.remove();
+
+                if (previousFocus instanceof HTMLElement) {
+                    previousFocus.focus({
+                        preventScroll: true
+                    });
+                }
+            }
+
+            return success;
+        }
+
+        $$("[data-copy]").forEach(button => {
+            button.addEventListener("click", async () => {
+                const text = button.dataset.copy;
+
+                const success = await copyText(text);
+
+                showToast(text, success);
+
+                if (!success) return;
+
+                const icon = button.querySelector(
+                    ".contact-action use"
+                );
+
+                clearTimeout(copyTimers.get(button));
+
+                button.classList.add("copied");
+                icon.setAttribute("href", "#i-check");
+
+                const timer = setTimeout(() => {
+                    button.classList.remove("copied");
+                    icon.setAttribute("href", "#i-copy");
+                }, 2200);
+
+                copyTimers.set(button, timer);
             });
         });
 
@@ -2425,6 +3592,7 @@
                 for (const ripple of ripples) {
                     const dx = this.x - ripple.x;
                     const dy = this.y - ripple.y;
+
                     const distance = Math.hypot(dx, dy);
 
                     const difference =
@@ -2456,6 +3624,7 @@
                     ) * .25;
 
                 ctx.beginPath();
+
                 ctx.arc(
                     this.x,
                     this.y,
@@ -2502,7 +3671,9 @@
 
         function drawConnections() {
             const maxDistance = width < 650 ? 105 : 145;
-            const maxDistanceSquared = maxDistance * maxDistance;
+
+            const maxDistanceSquared =
+                maxDistance * maxDistance;
 
             ctx.lineWidth = .65;
 
@@ -2514,6 +3685,7 @@
 
                     const dx = a.x - b.x;
                     const dy = a.y - b.y;
+
                     const distanceSquared = dx * dx + dy * dy;
 
                     if (distanceSquared > maxDistanceSquared) {
@@ -2573,7 +3745,11 @@
 
                 ctx.beginPath();
 
-                for (let x = -step; x <= width + step; x += step) {
+                for (
+                    let x = -step;
+                    x <= width + step;
+                    x += step
+                ) {
                     const normalizedX = x / width;
 
                     let y = baseY +
@@ -2651,14 +3827,16 @@
                 ctx.stroke();
             }
 
-            ripples = ripples.filter(ripple => ripple.life > 0);
+            ripples = ripples.filter(
+                ripple => ripple.life > 0
+            );
         }
 
         let previousFrame = performance.now();
         let animationTime = 0;
 
         function animateBackground(now) {
-            if (document.hidden) {
+            if (document.hidden && !reducedMotion) {
                 previousFrame = now;
                 requestAnimationFrame(animateBackground);
                 return;
@@ -2730,6 +3908,10 @@
             if (event.pointerType === "touch") {
                 pointer.active = false;
             }
+        }, { passive: true });
+
+        window.addEventListener("pointercancel", () => {
+            pointer.active = false;
         }, { passive: true });
 
         window.addEventListener("blur", () => {
@@ -2830,11 +4012,18 @@
                     0, 1
                 );
 
-                targetX = (.5 - y) * 6;
+                targetX = (.5 - y) * 5;
                 targetY = (x - .5) * 7;
 
-                card.style.setProperty("--mx", `${x * 100}%`);
-                card.style.setProperty("--my", `${y * 100}%`);
+                card.style.setProperty(
+                    "--mx",
+                    `${x * 100}%`
+                );
+
+                card.style.setProperty(
+                    "--my",
+                    `${y * 100}%`
+                );
 
                 requestTilt();
             });
@@ -2848,16 +4037,16 @@
             card.addEventListener("pointerleave", resetTilt);
             window.addEventListener("blur", resetTilt);
 
-            $$(".project").forEach(project => {
-                project.addEventListener("pointermove", event => {
-                    const rect = project.getBoundingClientRect();
+            $$(".spotlight").forEach(element => {
+                element.addEventListener("pointermove", event => {
+                    const rect = element.getBoundingClientRect();
 
-                    project.style.setProperty(
+                    element.style.setProperty(
                         "--px",
                         `${event.clientX - rect.left}px`
                     );
 
-                    project.style.setProperty(
+                    element.style.setProperty(
                         "--py",
                         `${event.clientY - rect.top}px`
                     );
@@ -2867,7 +4056,7 @@
 
         /* ========================================
            GENERATIVE DARK AMBIENT
-           Web Audio API - No external audio files
+           Web Audio API
         ======================================== */
 
         class AmbientEngine {
@@ -2900,7 +4089,10 @@
             }
 
             frequency(midi) {
-                return 440 * Math.pow(2, (midi - 69) / 12);
+                return 440 * Math.pow(
+                    2,
+                    (midi - 69) / 12
+                );
             }
 
             createImpulse(duration = 5.5, decay = 3.5) {
@@ -2937,7 +4129,9 @@
                     window.webkitAudioContext;
 
                 if (!AudioContextClass) {
-                    throw new Error("Web Audio API unavailable");
+                    throw new Error(
+                        "Web Audio API unavailable"
+                    );
                 }
 
                 const context = new AudioContextClass();
@@ -2948,6 +4142,7 @@
                 this.master.gain.value = 0;
 
                 this.analyser = context.createAnalyser();
+
                 this.analyser.fftSize = 2048;
                 this.analyser.smoothingTimeConstant = .85;
                 this.analyser.minDecibels = -95;
@@ -2994,7 +4189,9 @@
                 const feedback = context.createGain();
                 feedback.gain.value = .24;
 
-                const delayFilter = context.createBiquadFilter();
+                const delayFilter =
+                    context.createBiquadFilter();
+
                 delayFilter.type = "lowpass";
                 delayFilter.frequency.value = 950;
 
@@ -3016,7 +4213,9 @@
 
                 this.createAtmosphere();
 
-                this.nextChordTime = context.currentTime + .08;
+                this.nextChordTime =
+                    context.currentTime + .08;
+
                 this.initialized = true;
             }
 
@@ -3053,10 +4252,12 @@
                 }
 
                 const source = context.createBufferSource();
+
                 source.buffer = buffer;
                 source.loop = true;
 
                 const filter = context.createBiquadFilter();
+
                 filter.type = "lowpass";
                 filter.frequency.value = 800;
 
@@ -3106,7 +4307,8 @@
                 const frequency = this.frequency(midi);
 
                 [-4, 4].forEach((detune, index) => {
-                    const oscillator = context.createOscillator();
+                    const oscillator =
+                        context.createOscillator();
 
                     oscillator.type =
                         index === 0 ? "sine" : "triangle";
@@ -3123,7 +4325,10 @@
                     layerGain.connect(envelope);
 
                     oscillator.start(start);
-                    oscillator.stop(start + duration + .1);
+
+                    oscillator.stop(
+                        start + duration + .1
+                    );
 
                     oscillator.onended = () => {
                         oscillator.disconnect();
@@ -3144,7 +4349,9 @@
                 const envelope = context.createGain();
 
                 oscillator.type = "sine";
-                oscillator.frequency.value = this.frequency(midi);
+
+                oscillator.frequency.value =
+                    this.frequency(midi);
 
                 const panner = context.createStereoPanner
                     ? context.createStereoPanner()
@@ -3193,8 +4400,6 @@
                     );
                 });
 
-                // Sparse, evolving high notes
-
                 const melody = [
                     chord[2] + 12,
                     chord[3] + 12,
@@ -3203,13 +4408,19 @@
                 ];
 
                 this.createBell(
-                    melody[Math.floor(Math.random() * melody.length)],
+                    melody[
+                        Math.floor(Math.random() * melody.length)
+                    ],
                     start + random(1.5, 3.2)
                 );
 
                 if (Math.random() > .25) {
                     this.createBell(
-                        melody[Math.floor(Math.random() * melody.length)],
+                        melody[
+                            Math.floor(
+                                Math.random() * melody.length
+                            )
+                        ],
                         start + random(5, 7.5)
                     );
                 }
@@ -3238,7 +4449,8 @@
 
                 const now = this.context.currentTime;
 
-                const gain = Math.pow(value / 100, 1.6) * .85;
+                const gain =
+                    Math.pow(value / 100, 1.6) * .85;
 
                 this.master.gain.cancelScheduledValues(now);
 
@@ -3371,7 +4583,9 @@
                 );
             }
 
-            ambient.analyser.getByteFrequencyData(frequencyData);
+            ambient.analyser.getByteFrequencyData(
+                frequencyData
+            );
 
             const bands = [
                 [40, 95],
@@ -3454,7 +4668,10 @@
 
             ambient.setVolume(value);
 
-            storage.set("avatoch-volume", String(value));
+            storage.set(
+                "avatoch-volume",
+                String(value)
+            );
 
             updatePlayerUI();
         });
@@ -3528,7 +4745,6 @@
 
         setLanguage(language);
         updatePlayerUI();
-
     </script>
 
 </body>
