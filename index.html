@@ -2,21 +2,41 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <meta name="theme-color" content="#09090b">
     <meta name="color-scheme" content="dark">
 
     <title>AvaToch | Junior Windows Systems &amp; Automation Developer • 2nd-Year Network &amp; System Administration Student</title>
 
-    <meta name="description" content="AvaToch - Junior Windows Systems & Automation Developer. Network & System Administration student. Windows internals, native applications and automation.">
-    <meta property="og:title" content="AvaToch | Developer Portfolio">
-    <meta property="og:description" content="Windows Systems, Automation & Native Applications.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://avatoch.github.io/">
-    <meta property="og:image" content="https://avatars.githubusercontent.com/u/262171349?v=4">
+    <meta name="description"
+          content="AvaToch - Junior Windows Systems & Automation Developer. Network & System Administration student. Windows internals, native applications and automation.">
 
-    <link rel="icon" href="https://avatars.githubusercontent.com/u/262171349?v=4">
-    <link rel="preload" as="image" href="https://avatars.githubusercontent.com/u/262171349?v=4">
+    <meta property="og:title"
+          content="AvaToch | Developer Portfolio">
+
+    <meta property="og:description"
+          content="Windows Systems, Automation & Native Applications.">
+
+    <meta property="og:type" content="website">
+
+    <meta property="og:url"
+          content="https://avatoch.github.io/">
+
+    <meta property="og:image"
+          content="https://avatars.githubusercontent.com/u/262171349?v=4">
+
+    <link rel="preconnect"
+          href="https://avatars.githubusercontent.com">
+
+    <link rel="icon"
+          href="https://avatars.githubusercontent.com/u/262171349?v=4">
+
+    <link rel="preload"
+          as="image"
+          href="https://avatars.githubusercontent.com/u/262171349?v=4">
 
     <style>
         /* ========================================
@@ -31,9 +51,14 @@
             --secondary: #a1a1aa;
             --text: #f4f4f5;
 
-            --line: rgba(255, 255, 255, .085);
-            --glass: rgba(18, 18, 21, .78);
-            --hover: rgba(255, 255, 255, .065);
+            --line: rgba(255,255,255,.085);
+            --hover: rgba(255,255,255,.065);
+
+            --glass: linear-gradient(
+                135deg,
+                rgba(18,18,21,.95),
+                rgba(18,18,21,.92)
+            );
 
             --sans: -apple-system, BlinkMacSystemFont,
                     "Segoe UI", Arial, sans-serif;
@@ -41,7 +66,7 @@
             --mono: "SFMono-Regular", Consolas,
                     "Liberation Mono", monospace;
 
-            --ease: cubic-bezier(.22, 1, .36, 1);
+            --ease: cubic-bezier(.22,1,.36,1);
         }
 
         *,
@@ -140,7 +165,7 @@
         }
 
         /* ========================================
-           BACKGROUND
+           OPTIMIZED BACKGROUND
         ======================================== */
 
         #background {
@@ -150,6 +175,8 @@
             height: 100%;
             z-index: 0;
             pointer-events: none;
+            transform: translateZ(0);
+            contain: strict;
         }
 
         .ambient-light {
@@ -190,8 +217,8 @@
             z-index: 2;
             pointer-events: none;
             opacity: .035;
-
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='1' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 180px 180px;
         }
 
         /* ========================================
@@ -206,21 +233,24 @@
             place-items: center;
             width: 100%;
             height: 100%;
-            background: rgba(9,9,11,.82);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+
+            background: radial-gradient(
+                ellipse at center,
+                rgba(9,9,11,.89),
+                rgba(9,9,11,.96)
+            );
 
             transition:
                 opacity .85s var(--ease),
-                visibility .85s,
-                backdrop-filter .85s var(--ease);
+                visibility .85s;
+
+            transform: translateZ(0);
         }
 
         .intro.leaving {
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            backdrop-filter: blur(0);
         }
 
         .intro-content {
@@ -247,7 +277,6 @@
         .intro-emblem > svg {
             width: 52px;
             height: 52px;
-            filter: drop-shadow(0 0 20px rgba(255,255,255,.18));
         }
 
         .orbit {
@@ -256,6 +285,7 @@
             border: 1px solid rgba(255,255,255,.12);
             border-radius: 50%;
             animation: rotate 14s linear infinite;
+            will-change: transform;
         }
 
         .orbit::after {
@@ -341,13 +371,16 @@
             align-items: center;
             pointer-events: none;
             opacity: 0;
-            transform: translateY(-10px);
-            transition: all .8s var(--ease);
+            transform: translate3d(0,-10px,0);
+
+            transition:
+                opacity .8s var(--ease),
+                transform .8s var(--ease);
         }
 
         body.entered .topbar {
             opacity: 1;
-            transform: none;
+            transform: translate3d(0,0,0);
             transition-delay: .3s;
         }
 
@@ -380,9 +413,7 @@
             padding: 4px;
             border: 1px solid var(--line);
             border-radius: 12px;
-            background: rgba(18,18,21,.8);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
+            background: var(--glass);
         }
 
         .language button {
@@ -391,7 +422,10 @@
             letter-spacing: .5px;
             padding: 8px 12px;
             border-radius: 8px;
-            transition: all .3s ease;
+
+            transition:
+                color .3s ease,
+                background-color .3s ease;
         }
 
         .language button:hover {
@@ -417,13 +451,12 @@
             justify-content: center;
             align-items: center;
             padding: 95px 24px 120px;
-            perspective: 1400px;
         }
 
         .card-wrap {
-            width: min(100%, 780px);
+            width: min(100%,780px);
             opacity: 0;
-            transform: translateY(35px) scale(.975);
+            transform: translate3d(0,35px,0) scale(.975);
 
             transition:
                 opacity 1s var(--ease),
@@ -436,16 +469,19 @@
             transition-delay: .18s;
         }
 
-        .profile-card {
-            --mx: 50%;
-            --my: 0%;
+        .card-stage {
+            position: relative;
+            width: 100%;
+            perspective: 1400px;
+        }
 
+        .profile-card {
             position: relative;
             isolation: isolate;
             overflow: hidden;
             border-radius: 30px;
             padding: 36px;
-            border: 1px solid rgba(255,255,255,.105);
+            border: 1px solid rgba(255,255,255,.115);
 
             background:
                 linear-gradient(
@@ -455,36 +491,46 @@
                 ),
                 var(--glass);
 
-            backdrop-filter: blur(32px) saturate(0%);
-            -webkit-backdrop-filter: blur(32px) saturate(0%);
-
             box-shadow:
                 0 40px 100px rgba(0,0,0,.48),
                 0 10px 30px rgba(0,0,0,.25),
                 inset 0 1px 0 rgba(255,255,255,.035);
 
-            transform-style: preserve-3d;
             will-change: transform;
+            transform: translateZ(0);
+            transform-origin: center center;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
         }
 
-        .profile-card::before {
-            content: "";
+        /*
+           GPU-composited spotlight.
+           The gradient is rendered once and moved
+           using transforms instead of background updates.
+        */
+
+        .card-glow {
             position: absolute;
-            inset: 0;
+            top: 0;
+            left: 0;
+            width: 880px;
+            height: 880px;
             z-index: -1;
-            opacity: 0;
             pointer-events: none;
+            opacity: 0;
 
             background: radial-gradient(
-                440px circle at var(--mx) var(--my),
+                circle,
                 rgba(255,255,255,.075),
                 transparent 75%
             );
 
+            transform: translate3d(-440px,-440px,0);
             transition: opacity .5s ease;
+            will-change: transform, opacity;
         }
 
-        .profile-card:hover::before {
+        .profile-card:hover .card-glow {
             opacity: 1;
         }
 
@@ -507,12 +553,12 @@
 
         .reveal {
             opacity: 0;
-            transform: translateY(16px);
+            transform: translate3d(0,16px,0);
         }
 
         body.entered .reveal {
             animation: reveal .85s var(--ease) forwards;
-            animation-delay: var(--delay, .4s);
+            animation-delay: var(--delay,.4s);
         }
 
         /* ========================================
@@ -544,16 +590,11 @@
                 0 12px 35px rgba(0,0,0,.4),
                 0 0 30px rgba(255,255,255,.035);
 
-            transition:
-                transform .5s var(--ease),
-                box-shadow .5s var(--ease);
+            transition: transform .5s var(--ease);
         }
 
         .avatar:hover {
-            transform: translateY(-4px) rotate(-3deg);
-            box-shadow:
-                0 18px 40px rgba(0,0,0,.5),
-                0 0 32px rgba(255,255,255,.1);
+            transform: translate3d(0,-4px,0) rotate(-3deg);
         }
 
         .avatar-inner {
@@ -577,11 +618,12 @@
             object-fit: cover;
             object-position: center;
             filter: grayscale(100%) contrast(1.04);
+            transform: translateZ(0);
             transition: transform .65s var(--ease);
         }
 
         .avatar:hover .avatar-image {
-            transform: scale(1.08);
+            transform: translateZ(0) scale(1.08);
         }
 
         .avatar-fallback {
@@ -632,7 +674,7 @@
         }
 
         h1 {
-            font-size: clamp(36px, 6vw, 48px);
+            font-size: clamp(36px,6vw,48px);
             font-weight: 650;
             line-height: 1.1;
             letter-spacing: -2.6px;
@@ -689,6 +731,39 @@
         }
 
         /* ========================================
+           SHARED INTERACTIVE SPOTLIGHT
+        ======================================== */
+
+        .spotlight {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+        }
+
+        .spotlight-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 340px;
+            height: 340px;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0;
+
+            background: radial-gradient(
+                circle,
+                rgba(255,255,255,.1),
+                transparent 72%
+            );
+
+            transition: opacity .35s ease;
+        }
+
+        .spotlight:hover .spotlight-glow {
+            opacity: 1;
+        }
+
+        /* ========================================
            GITHUB PORTFOLIO BANNER
         ======================================== */
 
@@ -697,25 +772,18 @@
         }
 
         .github-banner {
-            --px: 50%;
-            --py: 50%;
-
-            position: relative;
-            isolation: isolate;
             display: flex;
             align-items: center;
             gap: 18px;
             padding: 20px;
-            overflow: hidden;
             border: 1px solid rgba(255,255,255,.24);
             border-radius: 19px;
 
-            background:
-                linear-gradient(
-                    115deg,
-                    rgba(255,255,255,.115),
-                    rgba(255,255,255,.045)
-                );
+            background: linear-gradient(
+                115deg,
+                rgba(255,255,255,.115),
+                rgba(255,255,255,.045)
+            );
 
             box-shadow:
                 inset 0 1px 0 rgba(255,255,255,.09),
@@ -723,37 +791,28 @@
 
             transition:
                 transform .45s var(--ease),
-                border-color .4s ease,
-                box-shadow .4s ease,
-                background .4s ease;
+                border-color .4s ease;
         }
 
-        .github-banner::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            z-index: -1;
-            pointer-events: none;
-            opacity: 0;
+        .github-banner .spotlight-glow {
+            width: 640px;
+            height: 640px;
 
             background: radial-gradient(
-                320px circle at var(--px) var(--py),
+                circle,
                 rgba(255,255,255,.15),
                 transparent 75%
             );
-
-            transition: opacity .4s ease;
         }
 
         .github-banner::after {
             content: "";
             position: absolute;
             top: -100%;
-            left: -65%;
+            left: 0;
             width: 35%;
             height: 300%;
             pointer-events: none;
-            transform: rotate(24deg);
 
             background: linear-gradient(
                 90deg,
@@ -762,25 +821,17 @@
                 transparent
             );
 
-            transition: left .9s var(--ease);
+            transform: translate3d(-200%,0,0) rotate(24deg);
+            transition: transform .9s var(--ease);
         }
 
         .github-banner:hover {
-            transform: translateY(-4px);
+            transform: translate3d(0,-4px,0);
             border-color: rgba(255,255,255,.5);
-
-            box-shadow:
-                inset 0 1px 0 rgba(255,255,255,.12),
-                0 16px 35px rgba(0,0,0,.3),
-                0 0 30px rgba(255,255,255,.035);
-        }
-
-        .github-banner:hover::before {
-            opacity: 1;
         }
 
         .github-banner:hover::after {
-            left: 135%;
+            transform: translate3d(400%,0,0) rotate(24deg);
         }
 
         .github-banner:active {
@@ -796,9 +847,7 @@
             border-radius: 15px;
             background: var(--text);
             color: var(--bg);
-
             box-shadow: 0 5px 18px rgba(0,0,0,.2);
-
             transition: transform .45s var(--ease);
         }
 
@@ -864,7 +913,7 @@
             color: #d4d4d8;
 
             transition:
-                background .35s ease,
+                background-color .35s ease,
                 color .35s ease,
                 transform .4s var(--ease);
         }
@@ -877,7 +926,7 @@
         .github-banner:hover .github-arrow {
             background: var(--text);
             color: var(--bg);
-            transform: translate(2px, -2px);
+            transform: translate3d(2px,-2px,0);
         }
 
         /* ========================================
@@ -943,10 +992,9 @@
 
             transition:
                 transform .32s var(--ease),
-                background .32s ease,
+                background-color .32s ease,
                 border-color .32s ease,
-                color .32s ease,
-                box-shadow .32s ease;
+                color .32s ease;
         }
 
         .tech .icon {
@@ -958,11 +1006,10 @@
 
         .tech:hover,
         .tech:focus-visible {
-            transform: translateY(-3px);
+            transform: translate3d(0,-3px,0);
             color: var(--text);
             background: rgba(255,255,255,.065);
             border-color: rgba(255,255,255,.22);
-            box-shadow: 0 7px 16px rgba(0,0,0,.18);
         }
 
         .tech:hover .icon,
@@ -981,21 +1028,15 @@
 
         .projects {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(3,minmax(0,1fr));
             gap: 12px;
         }
 
         .project {
-            --px: 50%;
-            --py: 50%;
-
-            position: relative;
-            isolation: isolate;
             display: flex;
             flex-direction: column;
             min-height: 225px;
             padding: 17px;
-            overflow: hidden;
             border-radius: 17px;
             background: rgba(255,255,255,.025);
             border: 1px solid var(--line);
@@ -1003,36 +1044,13 @@
             transition:
                 transform .4s var(--ease),
                 border-color .4s ease,
-                background .4s ease,
-                box-shadow .4s ease;
-        }
-
-        .project::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            z-index: -1;
-            pointer-events: none;
-            opacity: 0;
-
-            background: radial-gradient(
-                170px circle at var(--px) var(--py),
-                rgba(255,255,255,.09),
-                transparent
-            );
-
-            transition: opacity .4s ease;
+                background-color .4s ease;
         }
 
         .project:hover {
-            transform: translateY(-5px);
+            transform: translate3d(0,-5px,0);
             background: rgba(255,255,255,.045);
             border-color: rgba(255,255,255,.23);
-            box-shadow: 0 15px 30px rgba(0,0,0,.22);
-        }
-
-        .project:hover::before {
-            opacity: 1;
         }
 
         .project:active {
@@ -1057,7 +1075,7 @@
             background: rgba(255,255,255,.045);
 
             transition:
-                background .3s ease,
+                background-color .3s ease,
                 color .3s ease,
                 transform .4s var(--ease);
         }
@@ -1096,7 +1114,7 @@
         }
 
         .project:hover .project-arrow {
-            transform: translate(3px, -3px);
+            transform: translate3d(3px,-3px,0);
             color: var(--text);
         }
 
@@ -1135,7 +1153,7 @@
 
             transition:
                 color .3s ease,
-                background .3s ease,
+                background-color .3s ease,
                 border-color .3s ease;
         }
 
@@ -1173,12 +1191,6 @@
         }
 
         .contact {
-            --px: 50%;
-            --py: 50%;
-
-            position: relative;
-            isolation: isolate;
-            overflow: hidden;
             display: flex;
             align-items: center;
             gap: 11px;
@@ -1192,36 +1204,13 @@
             transition:
                 transform .35s var(--ease),
                 border-color .35s ease,
-                background .35s ease,
-                box-shadow .35s ease;
-        }
-
-        .contact::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            z-index: -1;
-            pointer-events: none;
-            opacity: 0;
-
-            background: radial-gradient(
-                150px circle at var(--px) var(--py),
-                rgba(255,255,255,.1),
-                transparent
-            );
-
-            transition: opacity .35s ease;
-        }
-
-        .contact:hover::before {
-            opacity: 1;
+                background-color .35s ease;
         }
 
         .contact:hover {
-            transform: translateY(-3px);
+            transform: translate3d(0,-3px,0);
             border-color: rgba(255,255,255,.23);
             background: rgba(255,255,255,.05);
-            box-shadow: 0 9px 20px rgba(0,0,0,.2);
         }
 
         .contact:active {
@@ -1240,7 +1229,7 @@
 
             transition:
                 color .3s ease,
-                background .3s ease,
+                background-color .3s ease,
                 transform .35s var(--ease);
         }
 
@@ -1292,7 +1281,7 @@
         }
 
         a.contact:hover .contact-action {
-            transform: translate(2px, -2px);
+            transform: translate3d(2px,-2px,0);
         }
 
         button.contact:hover .contact-action {
@@ -1314,7 +1303,7 @@
 
         .media-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr) 1.35fr;
+            grid-template-columns: repeat(4,1fr) 1.35fr;
             gap: 8px;
         }
 
@@ -1336,10 +1325,9 @@
 
             transition:
                 color .35s ease,
-                background .35s ease,
+                background-color .35s ease,
                 border-color .35s ease,
-                transform .4s var(--ease),
-                box-shadow .35s ease;
+                transform .4s var(--ease);
         }
 
         .media-link .icon {
@@ -1352,8 +1340,7 @@
             color: var(--bg);
             background: var(--text);
             border-color: var(--text);
-            transform: translateY(-4px);
-            box-shadow: 0 10px 24px rgba(0,0,0,.23);
+            transform: translate3d(0,-4px,0);
         }
 
         .media-link:hover .icon {
@@ -1408,11 +1395,14 @@
             overflow: hidden;
             border: 1px solid rgba(255,255,255,.2);
             border-radius: 17px;
-            background: rgba(24,24,27,.94);
-            color: var(--text);
 
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
+            background: linear-gradient(
+                135deg,
+                rgba(24,24,27,.98),
+                rgba(18,18,21,.95)
+            );
+
+            color: var(--text);
 
             box-shadow:
                 0 15px 50px rgba(0,0,0,.5),
@@ -1421,7 +1411,7 @@
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            transform: translate(-50%, 22px) scale(.95);
+            transform: translate3d(-50%,22px,0) scale(.95);
 
             transition:
                 opacity .35s var(--ease),
@@ -1432,7 +1422,7 @@
         .toast.visible {
             opacity: 1;
             visibility: visible;
-            transform: translate(-50%, 0) scale(1);
+            transform: translate3d(-50%,0,0) scale(1);
         }
 
         .toast-icon {
@@ -1502,14 +1492,12 @@
             align-items: center;
             gap: 13px;
             padding: 10px 15px 10px 10px;
-            border: 1px solid rgba(255,255,255,.1);
+            border: 1px solid rgba(255,255,255,.12);
             border-radius: 18px;
-            background: rgba(18,18,21,.85);
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
+            background: var(--glass);
             box-shadow: 0 10px 35px rgba(0,0,0,.3);
             opacity: 0;
-            transform: translateY(18px);
+            transform: translate3d(0,18px,0);
 
             transition:
                 opacity .85s var(--ease),
@@ -1519,8 +1507,8 @@
 
         body.entered .player {
             opacity: 1;
-            transform: none;
-            transition-delay: .55s, .55s, 0s;
+            transform: translate3d(0,0,0);
+            transition-delay: .55s,.55s,0s;
         }
 
         .player:hover {
@@ -1571,21 +1559,30 @@
             white-space: nowrap;
         }
 
+        /* Fixed geometry, GPU-only animation */
+
         .equalizer {
             display: flex;
             align-items: center;
             gap: 3px;
             width: 30px;
             height: 23px;
+            flex-shrink: 0;
+            contain: layout paint;
         }
 
         .equalizer span {
             display: block;
             width: 2px;
-            height: 3px;
+            height: 23px;
             border-radius: 4px;
             background: #d4d4d8;
-            transition: height .09s linear;
+
+            transform-origin: center center;
+            transform: translateZ(0) scaleY(.13);
+            will-change: transform;
+
+            transition: transform .09s linear;
         }
 
         .player-divider {
@@ -1666,7 +1663,7 @@
         }
 
         @keyframes pulse {
-            0%, 100% {
+            0%,100% {
                 opacity: .45;
             }
 
@@ -1676,11 +1673,11 @@
         }
 
         @keyframes blink {
-            0%, 48% {
+            0%,48% {
                 opacity: 1;
             }
 
-            49%, 100% {
+            49%,100% {
                 opacity: 0;
             }
         }
@@ -1688,7 +1685,7 @@
         @keyframes introReveal {
             from {
                 opacity: 0;
-                transform: translateY(15px) scale(.95);
+                transform: translate3d(0,15px,0) scale(.95);
             }
 
             to {
@@ -1700,7 +1697,7 @@
         @keyframes reveal {
             to {
                 opacity: 1;
-                transform: translateY(0);
+                transform: none;
             }
         }
 
@@ -1787,7 +1784,7 @@
             }
 
             .media-grid {
-                grid-template-columns: repeat(6, minmax(0, 1fr));
+                grid-template-columns: repeat(6,minmax(0,1fr));
             }
 
             .media-link {
@@ -2011,14 +2008,14 @@
 
             .player {
                 left: 50%;
-                bottom: max(15px, env(safe-area-inset-bottom));
-                transform: translate(-50%, 20px);
+                bottom: max(15px,env(safe-area-inset-bottom));
+                transform: translate3d(-50%,20px,0);
                 gap: 12px;
                 max-width: calc(100% - 24px);
             }
 
             body.entered .player {
-                transform: translate(-50%, 0);
+                transform: translate3d(-50%,0,0);
             }
 
             .toast {
@@ -2097,15 +2094,14 @@
         }
 
         @media (pointer: coarse) {
-            .profile-card::before,
-            .project::before,
-            .contact::before,
-            .github-banner::before {
+            .card-glow,
+            .spotlight-glow {
                 display: none;
             }
 
             .profile-card {
-                transform: none !important;
+                transform: translateZ(0) !important;
+                will-change: auto;
             }
         }
 
@@ -2114,6 +2110,7 @@
             *::before,
             *::after {
                 animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
                 animation-delay: 0ms !important;
                 transition-duration: .01ms !important;
                 scroll-behavior: auto !important;
@@ -2121,9 +2118,12 @@
 
             .profile-card {
                 transform: none !important;
+                will-change: auto;
             }
 
-            .cursor {
+            .cursor,
+            .card-glow,
+            .spotlight-glow {
                 display: none;
             }
         }
@@ -2145,8 +2145,7 @@
                   d="M5 52L27 9H37L59 52H48L32 21L16 52Z"/>
             <path fill="currentColor"
                   d="M25 45L32 31L39 45Z"/>
-            <path fill="currentColor"
-                  opacity=".35"
+            <path fill="currentColor" opacity=".35"
                   d="M27 49H37L39 53H25Z"/>
         </symbol>
 
@@ -2243,31 +2242,23 @@
             <path d="M6 11h4M8 9v4M16 11h.1M19 9h.1"/>
         </symbol>
 
-        <symbol id="i-mail" viewBox="0 0 24 24">
-            <rect x="3" y="5" width="18" height="14" rx="3"/>
-            <path d="M4 7l8 6 8-6"/>
-        </symbol>
-
         <symbol id="i-gmail" viewBox="0 0 24 24">
             <path d="M3 19V5l9 7 9-7v14h-4v-6l-5 4-5-4v6Z"/>
             <path d="M3 5l4 3v5M21 5l-4 3v5"/>
         </symbol>
 
         <symbol id="i-github" viewBox="0 0 24 24">
-            <path stroke="none"
-                  fill="currentColor"
+            <path stroke="none" fill="currentColor"
                   d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.23c-3.21.7-3.89-1.36-3.89-1.36-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.71 1.25 3.37.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/>
         </symbol>
 
         <symbol id="i-telegram" viewBox="0 0 24 24">
-            <path stroke="none"
-                  fill="currentColor"
+            <path stroke="none" fill="currentColor"
                   d="M21.9 3.3c-.3-.3-.8-.4-1.4-.2L2.9 9.9c-1.2.5-1.2 1.1-.2 1.4l4.5 1.4L17.7 6c.5-.3 1-.1.6.2l-8.5 7.7-.3 4.6c.5 0 .7-.2 1-.5l2.2-2.1 4.6 3.4c.9.5 1.6.3 1.8-.9L22.2 4.8c.1-.7 0-1.2-.3-1.5Z"/>
         </symbol>
 
         <symbol id="i-discord" viewBox="0 0 24 24">
-            <path fill="currentColor"
-                  stroke="none"
+            <path fill="currentColor" stroke="none"
                   d="M20.32 4.37A19.8 19.8 0 0 0 15.44 3l-.6 1.25a18.27 18.27 0 0 0-5.68 0L8.55 3a19.4 19.4 0 0 0-4.88 1.37C.58 8.96-.25 13.43.16 17.84a19.6 19.6 0 0 0 6 3.16l1.22-2a12.7 12.7 0 0 1-1.9-.91l.47-.36a14.2 14.2 0 0 0 12.1 0l.47.36a12.7 12.7 0 0 1-1.9.91l1.22 2a19.6 19.6 0 0 0 6-3.16c.48-5.11-.82-9.54-3.52-13.47ZM8.02 15.26c-1.2 0-2.18-1.1-2.18-2.47s.96-2.48 2.18-2.48 2.2 1.12 2.18 2.48c0 1.37-.96 2.47-2.18 2.47Zm7.96 0c-1.2 0-2.18-1.1-2.18-2.47s.96-2.48 2.18-2.48 2.2 1.12 2.18 2.48c0 1.37-.96 2.47-2.18 2.47Z"/>
         </symbol>
 
@@ -2284,15 +2275,13 @@
         </symbol>
 
         <symbol id="i-youtube" viewBox="0 0 24 24">
-            <path fill="currentColor"
-                  stroke="none"
+            <path fill="currentColor" stroke="none"
                   fill-rule="evenodd"
                   d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/>
         </symbol>
 
         <symbol id="i-twitch" viewBox="0 0 24 24">
-            <path fill="currentColor"
-                  stroke="none"
+            <path fill="currentColor" stroke="none"
                   fill-rule="evenodd"
                   d="M4 1 1 6v15h5v3h3l3-3h5l6-6V1H4Zm2 2h15v11l-4 4h-5l-3 3v-3H6V3Zm5 4h2v6h-2V7Zm5 0h2v6h-2V7Z"/>
         </symbol>
@@ -2304,8 +2293,7 @@
 
         <symbol id="i-play" viewBox="0 0 24 24">
             <path d="M7 4l13 8-13 8Z"
-                  fill="currentColor"
-                  stroke="none"/>
+                  fill="currentColor" stroke="none"/>
         </symbol>
 
         <symbol id="i-pause" viewBox="0 0 24 24">
@@ -2325,19 +2313,15 @@
 
     </svg>
 
-    <!-- ======================================
-         BACKGROUND
-    ======================================= -->
+    <!-- BACKGROUND -->
 
     <canvas id="background" aria-hidden="true"></canvas>
 
     <div class="ambient-light" aria-hidden="true"></div>
     <div class="vignette" aria-hidden="true"></div>
-    <div class="noise" aria-hidden="true"></div>
+    <div class="noise" id="noise" aria-hidden="true"></div>
 
-    <!-- ======================================
-         ENTER SCREEN
-    ======================================= -->
+    <!-- ENTER SCREEN -->
 
     <button class="intro" id="intro" type="button">
 
@@ -2376,9 +2360,7 @@
 
     </button>
 
-    <!-- ======================================
-         TOP BAR
-    ======================================= -->
+    <!-- TOP BAR -->
 
     <header class="topbar" id="topbar" inert>
 
@@ -2412,665 +2394,650 @@
 
     </header>
 
-    <!-- ======================================
-         MAIN PROFILE
-    ======================================= -->
+    <!-- MAIN PROFILE -->
 
     <main class="page" id="main" inert>
 
         <div class="card-wrap">
 
-            <article class="profile-card" id="card">
+            <div class="card-stage" id="cardStage">
 
-                <!-- PROFILE HEADER -->
+                <article class="profile-card" id="card">
 
-                <header class="profile-header reveal"
-                        style="--delay:.35s">
+                    <div class="card-glow"
+                         id="cardGlow"
+                         aria-hidden="true"></div>
 
-                    <div class="avatar">
+                    <!-- PROFILE HEADER -->
 
-                        <div class="avatar-inner">
+                    <header class="profile-header reveal"
+                            style="--delay:.35s">
 
-                            <svg class="avatar-fallback"
-                                 viewBox="0 0 64 64"
+                        <div class="avatar">
+
+                            <div class="avatar-inner">
+
+                                <svg class="avatar-fallback"
+                                     viewBox="0 0 64 64"
+                                     aria-hidden="true">
+                                    <use href="#i-logo"></use>
+                                </svg>
+
+                                <img
+                                    class="avatar-image"
+                                    src="https://avatars.githubusercontent.com/u/262171349?v=4"
+                                    alt="AvaToch"
+                                    width="108"
+                                    height="108"
+                                    fetchpriority="high"
+                                    decoding="async"
+                                    onerror="this.style.display='none'">
+
+                            </div>
+
+                            <div class="avatar-badge"
                                  aria-hidden="true">
-                                <use href="#i-logo"></use>
-                            </svg>
 
-                            <img
-                                class="avatar-image"
-                                id="avatarImage"
-                                src="https://avatars.githubusercontent.com/u/262171349?v=4"
-                                alt="AvaToch"
-                                width="108"
-                                height="108"
-                                fetchpriority="high"
-                                decoding="async"
-                                onerror="this.style.display='none'">
+                                <svg class="icon">
+                                    <use href="#i-terminal"></use>
+                                </svg>
+
+                            </div>
 
                         </div>
 
-                        <div class="avatar-badge"
-                             aria-hidden="true">
+                        <div class="identity">
 
-                            <svg class="icon">
-                                <use href="#i-terminal"></use>
-                            </svg>
+                            <div class="eyebrow"
+                                 data-i18n="profile">
+                                Developer profile
+                            </div>
 
-                        </div>
+                            <h1 tabindex="-1" id="profileTitle">
 
-                    </div>
+                                AvaToch
 
-                    <div class="identity">
+                                <span class="cursor"
+                                      aria-hidden="true"></span>
 
-                        <div class="eyebrow"
-                             data-i18n="profile">
-                            Developer profile
-                        </div>
+                            </h1>
 
-                        <h1 tabindex="-1" id="profileTitle">
+                            <p class="role" data-i18n="role">
+                                Junior Windows Systems &amp; Automation Developer
+                            </p>
 
-                            AvaToch
+                            <p class="education">
 
-                            <span class="cursor"
-                                  aria-hidden="true"></span>
+                                <svg class="icon"
+                                     aria-hidden="true">
+                                    <use href="#i-school"></use>
+                                </svg>
 
-                        </h1>
-
-                        <p class="role" data-i18n="role">
-                            Junior Windows Systems &amp; Automation Developer
-                        </p>
-
-                        <p class="education">
-
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-school"></use>
-                            </svg>
-
-                            <span data-i18n="education">
-                                2nd-Year Network &amp; System Administration Student
-                            </span>
-
-                        </p>
-
-                    </div>
-
-                </header>
-
-                <!-- GITHUB PORTFOLIO BANNER -->
-
-                <div class="github-wrapper reveal"
-                     style="--delay:.44s">
-
-                    <a class="github-banner spotlight"
-                       href="https://github.com/AvaToch"
-                       target="_blank"
-                       rel="noopener noreferrer">
-
-                        <span class="github-icon">
-
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-github"></use>
-                            </svg>
-
-                        </span>
-
-                        <span class="github-content">
-
-                            <span class="github-title">
-
-                                <span>GitHub Portfolio</span>
-
-                                <span class="github-dot"
-                                      aria-hidden="true">•</span>
-
-                                <span class="github-url">
-                                    github.com/AvaToch
+                                <span data-i18n="education">
+                                    2nd-Year Network &amp; System Administration Student
                                 </span>
 
-                            </span>
-
-                            <span class="github-description"
-                                  data-i18n="githubDescription">
-                                Main hub: full documentation, releases, and project architecture
-                            </span>
-
-                        </span>
-
-                        <span class="github-arrow">
-
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-arrow"></use>
-                            </svg>
-
-                        </span>
-
-                    </a>
-
-                </div>
-
-                <div class="divider"></div>
-
-                <!-- TECHNOLOGY STACK -->
-
-                <section class="section reveal"
-                         style="--delay:.53s">
-
-                    <div class="section-heading">
-
-                        <h2>
-
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-stack"></use>
-                            </svg>
-
-                            <span data-i18n="stack">
-                                Tech Stack
-                            </span>
-
-                        </h2>
-
-                        <span class="section-index">[ 08 ]</span>
-
-                    </div>
-
-                    <ul class="stack">
-
-                        <li class="tech" tabindex="0">
-
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-windows"></use>
-                            </svg>
-
-                            Windows Internals &amp; Win32 API
-
-                        </li>
-
-                        <li class="tech" tabindex="0">
-
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-terminal"></use>
-                            </svg>
-
-                            PowerShell
-
-                        </li>
-
-                        <li class="tech" tabindex="0">
-
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-code"></use>
-                            </svg>
-
-                            Python
-
-                        </li>
-
-                        <li class="tech" tabindex="0">
-
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-cpu"></use>
-                            </svg>
-
-                            Rust (Tauri 2)
-
-                        </li>
-
-                        <li class="tech" tabindex="0">
-
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-audio"></use>
-                            </svg>
-
-                            C++20 (WASAPI / Windows APO)
-
-                        </li>
-
-                        <li class="tech" tabindex="0">
-
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-braces"></use>
-                            </svg>
-
-                            TypeScript / React
-
-                        </li>
-
-                        <li class="tech" tabindex="0">
-
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-db"></use>
-                            </svg>
-
-                            SQLite FTS5
-
-                        </li>
-
-                        <li class="tech" tabindex="0">
-
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-film"></use>
-                            </svg>
-
-                            FFmpeg
-
-                        </li>
-
-                    </ul>
-
-                </section>
-
-                <!-- FEATURED PROJECTS -->
-
-                <section class="section reveal"
-                         style="--delay:.62s">
-
-                    <div class="section-heading">
-
-                        <h2>
-
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-folder"></use>
-                            </svg>
-
-                            <span data-i18n="projects">
-                                Featured Projects
-                            </span>
-
-                        </h2>
-
-                        <span class="section-index">[ 03 ]</span>
-
-                    </div>
-
-                    <div class="projects">
-
-                        <!-- 01 / AUTOTYPER -->
-
-                        <a class="project spotlight"
-                           href="https://github.com/AvaToch/AutoTyper"
-                           target="_blank"
-                           rel="noopener noreferrer">
-
-                            <div class="project-top">
-
-                                <div class="project-icon">
-
-                                    <svg class="icon"
-                                         aria-hidden="true">
-                                        <use href="#i-keyboard"></use>
-                                    </svg>
-
-                                </div>
-
-                                <div class="project-meta">
-
-                                    <span class="project-index">01</span>
-
-                                    <svg class="icon project-arrow"
-                                         aria-hidden="true">
-                                        <use href="#i-arrow"></use>
-                                    </svg>
-
-                                </div>
-
-                            </div>
-
-                            <h3>AutoTyper</h3>
-
-                            <p data-i18n="autotyper">
-                                Send prepared text to a selected Windows window one line at a time
                             </p>
 
-                            <div class="project-stack">
+                        </div>
 
-                                <span>Python</span>
-                                <span>WebView2</span>
-                                <span>Win32 API</span>
+                    </header>
 
-                            </div>
+                    <!-- GITHUB PORTFOLIO -->
 
-                            <span class="project-number"
-                                  aria-hidden="true">01</span>
+                    <div class="github-wrapper reveal"
+                         style="--delay:.44s">
 
-                        </a>
-
-                        <!-- 02 / NETPULSE -->
-
-                        <a class="project spotlight"
-                           href="https://github.com/AvaToch/NetPulse"
+                        <a class="github-banner spotlight"
+                           href="https://github.com/AvaToch"
                            target="_blank"
                            rel="noopener noreferrer">
 
-                            <div class="project-top">
+                            <span class="github-icon">
 
-                                <div class="project-icon">
-
-                                    <svg class="icon"
-                                         aria-hidden="true">
-                                        <use href="#i-pulse"></use>
-                                    </svg>
-
-                                </div>
-
-                                <div class="project-meta">
-
-                                    <span class="project-index">02</span>
-
-                                    <svg class="icon project-arrow"
-                                         aria-hidden="true">
-                                        <use href="#i-arrow"></use>
-                                    </svg>
-
-                                </div>
-
-                            </div>
-
-                            <h3>NetPulse</h3>
-
-                            <p data-i18n="netpulse">
-                                Windows System Monitor &amp; Diagnostic Toolkit
-                            </p>
-
-                            <div class="project-stack">
-
-                                <span>Python</span>
-                                <span>Win32 API</span>
-                                <span>PresentMon</span>
-                                <span>psutil</span>
-
-                            </div>
-
-                            <span class="project-number"
-                                  aria-hidden="true">02</span>
-
-                        </a>
-
-                        <!-- 03 / CYPHERHUD -->
-
-                        <a class="project spotlight"
-                           href="https://github.com/AvaToch/CypherHUD"
-                           target="_blank"
-                           rel="noopener noreferrer">
-
-                            <div class="project-top">
-
-                                <div class="project-icon">
-
-                                    <svg class="icon"
-                                         aria-hidden="true">
-                                        <use href="#i-hud"></use>
-                                    </svg>
-
-                                </div>
-
-                                <div class="project-meta">
-
-                                    <span class="project-index">03</span>
-
-                                    <svg class="icon project-arrow"
-                                         aria-hidden="true">
-                                        <use href="#i-arrow"></use>
-                                    </svg>
-
-                                </div>
-
-                            </div>
-
-                            <h3>CypherHUD</h3>
-
-                            <p data-i18n="cypherhud">
-                                Voice AI Assistant &amp; Desktop Overlay for Windows
-                            </p>
-
-                            <div class="project-stack">
-
-                                <span>Python</span>
-                                <span>PySide6</span>
-                                <span>Gemini Live API</span>
-                                <span>Vosk</span>
-
-                            </div>
-
-                            <span class="project-number"
-                                  aria-hidden="true">03</span>
-
-                        </a>
-
-                    </div>
-
-                </section>
-
-                <div class="divider"></div>
-
-                <!-- DIRECT CONTACT -->
-
-                <section class="section reveal"
-                         style="--delay:.71s">
-
-                    <div class="section-heading">
-
-                        <h2>
-
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-contact"></use>
-                            </svg>
-
-                            <span data-i18n="directContact">
-                                Direct Contact
-                            </span>
-
-                        </h2>
-
-                        <span class="section-index">[ 03 ]</span>
-
-                    </div>
-
-                    <div class="contact-grid">
-
-                        <!-- TELEGRAM -->
-
-                        <a class="contact spotlight"
-                           href="https://t.me/avatoch"
-                           target="_blank"
-                           rel="noopener noreferrer">
-
-                            <span class="contact-icon">
-
-                                <svg class="icon" aria-hidden="true">
-                                    <use href="#i-telegram"></use>
+                                <svg class="icon"
+                                     aria-hidden="true">
+                                    <use href="#i-github"></use>
                                 </svg>
 
                             </span>
 
-                            <span class="contact-info">
+                            <span class="github-content">
 
-                                <span class="contact-title">
-                                    Telegram
+                                <span class="github-title">
+
+                                    <span>GitHub Portfolio</span>
+
+                                    <span class="github-dot"
+                                          aria-hidden="true">•</span>
+
+                                    <span class="github-url">
+                                        github.com/AvaToch
+                                    </span>
+
                                 </span>
 
-                                <span class="contact-value">
-                                    @avatoch
+                                <span class="github-description"
+                                      data-i18n="githubDescription">
+                                    Main hub: full documentation, releases, and project architecture
                                 </span>
 
                             </span>
 
-                            <svg class="icon contact-action"
-                                 aria-hidden="true">
-                                <use href="#i-arrow"></use>
-                            </svg>
+                            <span class="github-arrow">
 
-                        </a>
-
-                        <!-- GMAIL / COPY ONLY -->
-
-                        <button class="contact spotlight"
-                                type="button"
-                                data-copy="ambroztimur@gmail.com"
-                                data-service="Gmail"
-                                aria-label="Copy Gmail address">
-
-                            <span class="contact-icon">
-
-                                <svg class="icon" aria-hidden="true">
-                                    <use href="#i-gmail"></use>
+                                <svg class="icon"
+                                     aria-hidden="true">
+                                    <use href="#i-arrow"></use>
                                 </svg>
 
                             </span>
 
-                            <span class="contact-info">
+                        </a>
 
-                                <span class="contact-title">
-                                    Gmail
-                                </span>
+                    </div>
 
-                                <span class="contact-value">
-                                    ambroztimur@gmail.com
-                                </span>
+                    <div class="divider"></div>
 
-                            </span>
+                    <!-- TECHNOLOGY STACK -->
 
-                            <svg class="icon contact-action"
-                                 aria-hidden="true">
-                                <use href="#i-copy"></use>
-                            </svg>
+                    <section class="section reveal"
+                             style="--delay:.53s">
 
-                        </button>
+                        <div class="section-heading">
 
-                        <!-- DISCORD / COPY ONLY -->
-
-                        <button class="contact spotlight"
-                                type="button"
-                                data-copy="avatoch"
-                                data-service="Discord"
-                                aria-label="Copy Discord username">
-
-                            <span class="contact-icon">
-
-                                <svg class="icon" aria-hidden="true">
-                                    <use href="#i-discord"></use>
+                            <h2>
+                                <svg class="icon"
+                                     aria-hidden="true">
+                                    <use href="#i-stack"></use>
                                 </svg>
 
+                                <span data-i18n="stack">
+                                    Tech Stack
+                                </span>
+                            </h2>
+
+                            <span class="section-index">
+                                [ 08 ]
                             </span>
 
-                            <span class="contact-info">
+                        </div>
 
-                                <span class="contact-title">
-                                    Discord
+                        <ul class="stack">
+
+                            <li class="tech" tabindex="0">
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="#i-windows"></use>
+                                </svg>
+                                Windows Internals &amp; Win32 API
+                            </li>
+
+                            <li class="tech" tabindex="0">
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="#i-terminal"></use>
+                                </svg>
+                                PowerShell
+                            </li>
+
+                            <li class="tech" tabindex="0">
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="#i-code"></use>
+                                </svg>
+                                Python
+                            </li>
+
+                            <li class="tech" tabindex="0">
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="#i-cpu"></use>
+                                </svg>
+                                Rust (Tauri 2)
+                            </li>
+
+                            <li class="tech" tabindex="0">
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="#i-audio"></use>
+                                </svg>
+                                C++20 (WASAPI / Windows APO)
+                            </li>
+
+                            <li class="tech" tabindex="0">
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="#i-braces"></use>
+                                </svg>
+                                TypeScript / React
+                            </li>
+
+                            <li class="tech" tabindex="0">
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="#i-db"></use>
+                                </svg>
+                                SQLite FTS5
+                            </li>
+
+                            <li class="tech" tabindex="0">
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="#i-film"></use>
+                                </svg>
+                                FFmpeg
+                            </li>
+
+                        </ul>
+
+                    </section>
+
+                    <!-- FEATURED PROJECTS -->
+
+                    <section class="section reveal"
+                             style="--delay:.62s">
+
+                        <div class="section-heading">
+
+                            <h2>
+
+                                <svg class="icon"
+                                     aria-hidden="true">
+                                    <use href="#i-folder"></use>
+                                </svg>
+
+                                <span data-i18n="projects">
+                                    Featured Projects
                                 </span>
 
-                                <span class="contact-value">
-                                    avatoch
+                            </h2>
+
+                            <span class="section-index">
+                                [ 03 ]
+                            </span>
+
+                        </div>
+
+                        <div class="projects">
+
+                            <!-- 01 / AUTOTYPER -->
+
+                            <a class="project spotlight"
+                               href="https://github.com/AvaToch/AutoTyper"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                <div class="project-top">
+
+                                    <div class="project-icon">
+                                        <svg class="icon"
+                                             aria-hidden="true">
+                                            <use href="#i-keyboard"></use>
+                                        </svg>
+                                    </div>
+
+                                    <div class="project-meta">
+
+                                        <span class="project-index">
+                                            01
+                                        </span>
+
+                                        <svg class="icon project-arrow"
+                                             aria-hidden="true">
+                                            <use href="#i-arrow"></use>
+                                        </svg>
+
+                                    </div>
+
+                                </div>
+
+                                <h3>AutoTyper</h3>
+
+                                <p data-i18n="autotyper">
+                                    Send prepared text to a selected Windows window one line at a time
+                                </p>
+
+                                <div class="project-stack">
+                                    <span>Python</span>
+                                    <span>WebView2</span>
+                                    <span>Win32 API</span>
+                                </div>
+
+                                <span class="project-number"
+                                      aria-hidden="true">01</span>
+
+                            </a>
+
+                            <!-- 02 / NETPULSE -->
+
+                            <a class="project spotlight"
+                               href="https://github.com/AvaToch/NetPulse"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                <div class="project-top">
+
+                                    <div class="project-icon">
+                                        <svg class="icon"
+                                             aria-hidden="true">
+                                            <use href="#i-pulse"></use>
+                                        </svg>
+                                    </div>
+
+                                    <div class="project-meta">
+
+                                        <span class="project-index">
+                                            02
+                                        </span>
+
+                                        <svg class="icon project-arrow"
+                                             aria-hidden="true">
+                                            <use href="#i-arrow"></use>
+                                        </svg>
+
+                                    </div>
+
+                                </div>
+
+                                <h3>NetPulse</h3>
+
+                                <p data-i18n="netpulse">
+                                    Windows System Monitor &amp; Diagnostic Toolkit
+                                </p>
+
+                                <div class="project-stack">
+                                    <span>Python</span>
+                                    <span>Win32 API</span>
+                                    <span>PresentMon</span>
+                                    <span>psutil</span>
+                                </div>
+
+                                <span class="project-number"
+                                      aria-hidden="true">02</span>
+
+                            </a>
+
+                            <!-- 03 / CYPHERHUD -->
+
+                            <a class="project spotlight"
+                               href="https://github.com/AvaToch/CypherHUD"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                <div class="project-top">
+
+                                    <div class="project-icon">
+                                        <svg class="icon"
+                                             aria-hidden="true">
+                                            <use href="#i-hud"></use>
+                                        </svg>
+                                    </div>
+
+                                    <div class="project-meta">
+
+                                        <span class="project-index">
+                                            03
+                                        </span>
+
+                                        <svg class="icon project-arrow"
+                                             aria-hidden="true">
+                                            <use href="#i-arrow"></use>
+                                        </svg>
+
+                                    </div>
+
+                                </div>
+
+                                <h3>CypherHUD</h3>
+
+                                <p data-i18n="cypherhud">
+                                    Voice AI Assistant &amp; Desktop Overlay for Windows
+                                </p>
+
+                                <div class="project-stack">
+                                    <span>Python</span>
+                                    <span>PySide6</span>
+                                    <span>Gemini Live API</span>
+                                    <span>Vosk</span>
+                                </div>
+
+                                <span class="project-number"
+                                      aria-hidden="true">03</span>
+
+                            </a>
+
+                        </div>
+
+                    </section>
+
+                    <div class="divider"></div>
+
+                    <!-- DIRECT CONTACT -->
+
+                    <section class="section reveal"
+                             style="--delay:.71s">
+
+                        <div class="section-heading">
+
+                            <h2>
+
+                                <svg class="icon"
+                                     aria-hidden="true">
+                                    <use href="#i-contact"></use>
+                                </svg>
+
+                                <span data-i18n="directContact">
+                                    Direct Contact
                                 </span>
 
+                            </h2>
+
+                            <span class="section-index">
+                                [ 03 ]
                             </span>
 
-                            <svg class="icon contact-action"
-                                 aria-hidden="true">
-                                <use href="#i-copy"></use>
-                            </svg>
+                        </div>
 
-                        </button>
+                        <div class="contact-grid">
 
-                    </div>
+                            <!-- TELEGRAM -->
 
-                </section>
+                            <a class="contact spotlight"
+                               href="https://t.me/avatoch"
+                               target="_blank"
+                               rel="noopener noreferrer">
 
-                <!-- MEDIA & GAMING -->
+                                <span class="contact-icon">
+                                    <svg class="icon"
+                                         aria-hidden="true">
+                                        <use href="#i-telegram"></use>
+                                    </svg>
+                                </span>
 
-                <section class="section reveal"
-                         style="--delay:.8s">
+                                <span class="contact-info">
 
-                    <div class="section-heading">
+                                    <span class="contact-title">
+                                        Telegram
+                                    </span>
 
-                        <h2>
+                                    <span class="contact-value">
+                                        @avatoch
+                                    </span>
 
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-gamepad"></use>
-                            </svg>
+                                </span>
 
-                            <span data-i18n="media">
-                                Media &amp; Gaming
+                                <svg class="icon contact-action"
+                                     aria-hidden="true">
+                                    <use href="#i-arrow"></use>
+                                </svg>
+
+                            </a>
+
+                            <!-- GMAIL / COPY ONLY -->
+
+                            <button class="contact spotlight"
+                                    type="button"
+                                    data-copy="ambroztimur@gmail.com"
+                                    data-service="Gmail"
+                                    aria-label="Copy Gmail address">
+
+                                <span class="contact-icon">
+                                    <svg class="icon"
+                                         aria-hidden="true">
+                                        <use href="#i-gmail"></use>
+                                    </svg>
+                                </span>
+
+                                <span class="contact-info">
+
+                                    <span class="contact-title">
+                                        Gmail
+                                    </span>
+
+                                    <span class="contact-value">
+                                        ambroztimur@gmail.com
+                                    </span>
+
+                                </span>
+
+                                <svg class="icon contact-action"
+                                     aria-hidden="true">
+                                    <use href="#i-copy"></use>
+                                </svg>
+
+                            </button>
+
+                            <!-- DISCORD / COPY ONLY -->
+
+                            <button class="contact spotlight"
+                                    type="button"
+                                    data-copy="avatoch"
+                                    data-service="Discord"
+                                    aria-label="Copy Discord username">
+
+                                <span class="contact-icon">
+                                    <svg class="icon"
+                                         aria-hidden="true">
+                                        <use href="#i-discord"></use>
+                                    </svg>
+                                </span>
+
+                                <span class="contact-info">
+
+                                    <span class="contact-title">
+                                        Discord
+                                    </span>
+
+                                    <span class="contact-value">
+                                        avatoch
+                                    </span>
+
+                                </span>
+
+                                <svg class="icon contact-action"
+                                     aria-hidden="true">
+                                    <use href="#i-copy"></use>
+                                </svg>
+
+                            </button>
+
+                        </div>
+
+                    </section>
+
+                    <!-- MEDIA & GAMING -->
+
+                    <section class="section reveal"
+                             style="--delay:.8s">
+
+                        <div class="section-heading">
+
+                            <h2>
+
+                                <svg class="icon"
+                                     aria-hidden="true">
+                                    <use href="#i-gamepad"></use>
+                                </svg>
+
+                                <span data-i18n="media">
+                                    Media &amp; Gaming
+                                </span>
+
+                            </h2>
+
+                            <span class="section-index">
+                                [ 05 ]
                             </span>
 
-                        </h2>
+                        </div>
 
-                        <span class="section-index">[ 05 ]</span>
+                        <div class="media-grid">
 
-                    </div>
+                            <a class="media-link"
+                               href="https://steamcommunity.com/profiles/76561199105700695/"
+                               target="_blank"
+                               rel="noopener noreferrer">
 
-                    <div class="media-grid">
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="#i-steam"></use>
+                                </svg>
 
-                        <a class="media-link"
-                           href="https://steamcommunity.com/profiles/76561199105700695/"
-                           target="_blank"
-                           rel="noopener noreferrer">
+                                <span>Steam</span>
 
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-steam"></use>
-                            </svg>
+                            </a>
 
-                            <span>Steam</span>
+                            <a class="media-link"
+                               href="https://vrchat.com/home/user/usr_358277af-55fd-4b52-ab73-97dc68f4e178"
+                               target="_blank"
+                               rel="noopener noreferrer">
 
-                        </a>
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="#i-vrchat"></use>
+                                </svg>
 
-                        <a class="media-link"
-                           href="https://vrchat.com/home/user/usr_358277af-55fd-4b52-ab73-97dc68f4e178"
-                           target="_blank"
-                           rel="noopener noreferrer">
+                                <span>VRChat</span>
 
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-vrchat"></use>
-                            </svg>
+                            </a>
 
-                            <span>VRChat</span>
+                            <a class="media-link"
+                               href="https://www.youtube.com/channel/UC3isDxPQ6CGY-h6OAQko2Ag"
+                               target="_blank"
+                               rel="noopener noreferrer">
 
-                        </a>
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="#i-youtube"></use>
+                                </svg>
 
-                        <a class="media-link"
-                           href="https://www.youtube.com/channel/UC3isDxPQ6CGY-h6OAQko2Ag"
-                           target="_blank"
-                           rel="noopener noreferrer">
+                                <span>YouTube</span>
 
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-youtube"></use>
-                            </svg>
+                            </a>
 
-                            <span>YouTube</span>
+                            <a class="media-link"
+                               href="https://www.twitch.tv/avatochoffical"
+                               target="_blank"
+                               rel="noopener noreferrer">
 
-                        </a>
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="#i-twitch"></use>
+                                </svg>
 
-                        <a class="media-link"
-                           href="https://www.twitch.tv/avatochoffical"
-                           target="_blank"
-                           rel="noopener noreferrer">
+                                <span>Twitch</span>
 
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-twitch"></use>
-                            </svg>
+                            </a>
 
-                            <span>Twitch</span>
+                            <a class="media-link"
+                               href="https://www.donationalerts.com/r/avatoch"
+                               target="_blank"
+                               rel="noopener noreferrer">
 
-                        </a>
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="#i-donation"></use>
+                                </svg>
 
-                        <a class="media-link"
-                           href="https://www.donationalerts.com/r/avatoch"
-                           target="_blank"
-                           rel="noopener noreferrer">
+                                <span>DonationAlerts</span>
 
-                            <svg class="icon" aria-hidden="true">
-                                <use href="#i-donation"></use>
-                            </svg>
+                            </a>
 
-                            <span>DonationAlerts</span>
+                        </div>
 
-                        </a>
+                    </section>
 
-                    </div>
+                </article>
 
-                </section>
-
-            </article>
+            </div>
 
             <!-- FOOTER -->
 
@@ -3099,9 +3066,7 @@
 
     </main>
 
-    <!-- ======================================
-         TOAST NOTIFICATION
-    ======================================= -->
+    <!-- TOAST NOTIFICATION -->
 
     <div class="toast"
          id="toast"
@@ -3131,9 +3096,7 @@
 
     </div>
 
-    <!-- ======================================
-         AUDIO PLAYER
-    ======================================= -->
+    <!-- AUDIO PLAYER -->
 
     <aside class="player"
            id="player"
@@ -3212,15 +3175,16 @@
         ======================================== */
 
         const $ = selector => document.querySelector(selector);
+
         const $$ = selector => document.querySelectorAll(selector);
 
         const clamp = (value, min, max) =>
             Math.max(min, Math.min(max, value));
 
-        const lerp = (a, b, t) => a + (b - a) * t;
-
         const random = (min, max) =>
             Math.random() * (max - min) + min;
+
+        const TAU = Math.PI * 2;
 
         const reducedMotion = window.matchMedia(
             "(prefers-reduced-motion: reduce)"
@@ -3249,6 +3213,41 @@
         };
 
         $("#year").textContent = new Date().getFullYear();
+
+        /* ========================================
+           STATIC NOISE TEXTURE
+           Generated once, never animated.
+        ======================================== */
+
+        function generateNoise() {
+            const texture = document.createElement("canvas");
+
+            texture.width = 180;
+            texture.height = 180;
+
+            const noiseContext = texture.getContext("2d");
+
+            if (!noiseContext) return;
+
+            const image = noiseContext.createImageData(180, 180);
+            const data = image.data;
+
+            for (let i = 0; i < data.length; i += 4) {
+                const value = Math.random() * 255;
+
+                data[i] = value;
+                data[i + 1] = value;
+                data[i + 2] = value;
+                data[i + 3] = 100;
+            }
+
+            noiseContext.putImageData(image, 0, 0);
+
+            $("#noise").style.backgroundImage =
+                `url("${texture.toDataURL()}")`;
+        }
+
+        generateNoise();
 
         /* ========================================
            LANGUAGE SYSTEM
@@ -3353,7 +3352,8 @@
         let language = storage.get("avatoch-language", "en");
 
         if (!Object.prototype.hasOwnProperty.call(
-            translations, language
+            translations,
+            language
         )) {
             language = "en";
         }
@@ -3399,6 +3399,8 @@
 
             storage.set("avatoch-language", lang);
 
+            tilt.rectDirty = true;
+
             updatePlayerUI();
         }
 
@@ -3409,7 +3411,7 @@
         });
 
         /* ========================================
-           CLIPBOARD & TOAST NOTIFICATIONS
+           CLIPBOARD & TOAST
         ======================================== */
 
         const toast = $("#toast");
@@ -3424,8 +3426,6 @@
         function showToast(value, success = true) {
             clearTimeout(toastTimer);
 
-            toast.classList.remove("visible");
-
             toastTitle.textContent = success
                 ? translations[language].copied
                 : translations[language].copyFailed;
@@ -3437,8 +3437,15 @@
                 success ? "#i-check" : "#i-error"
             );
 
-            // Restart the notification animation.
-            void toast.offsetWidth;
+            if (toast.classList.contains("visible")) {
+                toast.getAnimations({
+                    subtree: true
+                }).forEach(animation => {
+                    if (animation.animationName) {
+                        animation.currentTime = 0;
+                    }
+                });
+            }
 
             toast.classList.add("visible");
 
@@ -3453,11 +3460,12 @@
                     await navigator.clipboard.writeText(text);
                     return true;
                 } catch {
-                    // Use the fallback if clipboard access fails.
+                    // Use the fallback below.
                 }
             }
 
             const textarea = document.createElement("textarea");
+
             const previousFocus = document.activeElement;
 
             textarea.value = text;
@@ -3514,10 +3522,12 @@
                 clearTimeout(copyTimers.get(button));
 
                 button.classList.add("copied");
+
                 icon.setAttribute("href", "#i-check");
 
                 const timer = setTimeout(() => {
                     button.classList.remove("copied");
+
                     icon.setAttribute("href", "#i-copy");
                 }, 2200);
 
@@ -3526,18 +3536,72 @@
         });
 
         /* ========================================
-           CANVAS BACKGROUND
+           PERFORMANCE CONFIGURATION
+        ======================================== */
+
+        const CONFIG = {
+            minParticles: 45,
+            maxParticles: 55,
+
+            desktopLinkDistance: 145,
+            mobileLinkDistance: 105,
+
+            pointerRadius: 170,
+            pointerLinkRadius: 185,
+
+            wavePointerRadius: 300,
+
+            desktopWaveRows: 25,
+            mobileWaveRows: 15,
+
+            desktopWaveStep: 18,
+            mobileWaveStep: 20,
+
+            maxRipples: 6,
+
+            visualizerFPS: 30
+        };
+
+        const POINTER_RADIUS_SQ =
+            CONFIG.pointerRadius * CONFIG.pointerRadius;
+
+        const POINTER_LINK_SQ =
+            CONFIG.pointerLinkRadius * CONFIG.pointerLinkRadius;
+
+        const WAVE_RADIUS_SQ =
+            CONFIG.wavePointerRadius * CONFIG.wavePointerRadius;
+
+        const INV_POINTER_RADIUS_SQ =
+            1 / POINTER_RADIUS_SQ;
+
+        const INV_POINTER_LINK_SQ =
+            1 / POINTER_LINK_SQ;
+
+        const INV_WAVE_RADIUS_SQ =
+            1 / WAVE_RADIUS_SQ;
+
+        /* ========================================
+           OPTIMIZED CANVAS
         ======================================== */
 
         const canvas = $("#background");
-        const ctx = canvas.getContext("2d");
+
+        const ctx = canvas.getContext("2d", {
+            alpha: false
+        });
 
         let width = 0;
         let height = 0;
-        let pixelRatio = 1;
+        let dpr = 1;
 
-        let particles = [];
-        let ripples = [];
+        let particleCount = 0;
+
+        let maxDistSq = 0;
+        let invMaxDistSq = 0;
+
+        let canvasResizePending = true;
+
+        let animationTime = 0;
 
         const pointer = {
             x: -1000,
@@ -3547,268 +3611,600 @@
             active: false
         };
 
-        class Particle {
-            constructor() {
-                this.x = random(0, width);
-                this.y = random(0, height);
+        /*
+           Preallocated typed arrays.
+           No particle object creation in the render loop.
+        */
 
-                this.vx = random(-.15, .15);
-                this.vy = random(-.13, .13);
+        const MAX_PARTICLES = CONFIG.maxParticles;
 
-                this.radius = random(.45, 1.45);
-                this.opacity = random(.12, .48);
+        const px = new Float32Array(MAX_PARTICLES);
+        const py = new Float32Array(MAX_PARTICLES);
 
-                this.phase = random(0, Math.PI * 2);
-                this.speed = random(.25, .8);
+        const vx = new Float32Array(MAX_PARTICLES);
+        const vy = new Float32Array(MAX_PARTICLES);
+
+        const radius = new Float32Array(MAX_PARTICLES);
+        const opacity = new Float32Array(MAX_PARTICLES);
+
+        const phase = new Float32Array(MAX_PARTICLES);
+        const speed = new Float32Array(MAX_PARTICLES);
+
+        const particleAlpha = new Float32Array(MAX_PARTICLES);
+
+        /*
+           Preallocated connection buffers.
+           Lines with similar opacity share one draw call.
+        */
+
+        const LINE_BUCKETS = 8;
+
+        const MAX_LINKS =
+            MAX_PARTICLES * (MAX_PARTICLES - 1) / 2 +
+            MAX_PARTICLES;
+
+        const lineBuffers = Array.from(
+            { length: LINE_BUCKETS },
+            () => new Float32Array(MAX_LINKS * 4)
+        );
+
+        const lineCounts = new Uint16Array(LINE_BUCKETS);
+
+        const lineOpacity = new Float32Array([
+            .009,
+            .022,
+            .038,
+            .055,
+            .075,
+            .098,
+            .128,
+            .175
+        ]);
+
+        /*
+           Fixed ripple pool.
+           No array filtering or repeated allocation.
+        */
+
+        const ripples = Array.from(
+            { length: CONFIG.maxRipples },
+            () => ({
+                x: 0,
+                y: 0,
+                radius: 0,
+                life: 0,
+                innerSq: 0,
+                outerSq: 0,
+                radiusSq: 0
+            })
+        );
+
+        let nextRipple = 0;
+
+        /* ========================================
+           WAVE CACHE
+        ======================================== */
+
+        let waveRows = 0;
+        let waveStep = 0;
+        let waveColumns = 0;
+        let waveAmplitude = 0;
+
+        let waveX;
+        let waveSinA;
+        let waveCosA;
+        let waveSinB;
+        let waveCosB;
+        let waveSinC;
+        let waveCosC;
+        let waveBase;
+        let waveAlpha;
+        let wavePhaseA;
+        let wavePhaseB;
+        let waveOffsetC;
+
+        function buildWaveCache() {
+            const mobile = width < 650;
+
+            waveRows = mobile
+                ? CONFIG.mobileWaveRows
+                : CONFIG.desktopWaveRows;
+
+            waveStep = mobile
+                ? CONFIG.mobileWaveStep
+                : CONFIG.desktopWaveStep;
+
+            waveColumns = Math.ceil(width / waveStep) + 3;
+
+            waveAmplitude = Math.min(height * .11, 105);
+
+            waveX = new Float32Array(waveColumns);
+
+            waveSinA = new Float32Array(waveColumns);
+            waveCosA = new Float32Array(waveColumns);
+
+            waveSinB = new Float32Array(waveColumns);
+            waveCosB = new Float32Array(waveColumns);
+
+            waveSinC = new Float32Array(waveColumns);
+            waveCosC = new Float32Array(waveColumns);
+
+            waveOffsetC = new Float32Array(waveColumns);
+
+            waveBase = new Float32Array(waveRows);
+            waveAlpha = new Float32Array(waveRows);
+
+            wavePhaseA = new Float32Array(waveRows);
+            wavePhaseB = new Float32Array(waveRows);
+
+            for (let i = 0; i < waveColumns; i++) {
+                const x = (i - 1) * waveStep;
+                const normalizedX = x / width;
+
+                waveX[i] = x;
+
+                waveSinA[i] = Math.sin(normalizedX * 6.5);
+                waveCosA[i] = Math.cos(normalizedX * 6.5);
+
+                waveSinB[i] = Math.sin(normalizedX * 10);
+                waveCosB[i] = Math.cos(normalizedX * 10);
+
+                waveSinC[i] = Math.sin(normalizedX * 3.5);
+                waveCosC[i] = Math.cos(normalizedX * 3.5);
             }
 
-            update(time, delta) {
-                if (reducedMotion) return;
+            for (let row = 0; row < waveRows; row++) {
+                const progress = row / waveRows;
 
-                this.x += this.vx * delta;
-                this.y += this.vy * delta;
+                waveBase[row] =
+                    height * .72 +
+                    (progress - .5) * height * .32;
 
-                this.x += Math.sin(
-                    time * this.speed + this.phase
-                ) * .035 * delta;
+                waveAlpha[row] =
+                    Math.sin(progress * Math.PI) * .075;
 
-                this.y += Math.cos(
-                    time * this.speed + this.phase
-                ) * .035 * delta;
-
-                if (pointer.active) {
-                    const dx = this.x - pointer.x;
-                    const dy = this.y - pointer.y;
-                    const distance = Math.hypot(dx, dy);
-
-                    if (distance < 170 && distance > .1) {
-                        const force = (1 - distance / 170) * .65;
-
-                        this.x += dx / distance * force * delta;
-                        this.y += dy / distance * force * delta;
-                    }
-                }
-
-                for (const ripple of ripples) {
-                    const dx = this.x - ripple.x;
-                    const dy = this.y - ripple.y;
-
-                    const distance = Math.hypot(dx, dy);
-
-                    const difference =
-                        Math.abs(distance - ripple.radius);
-
-                    if (difference < 35 && distance > .1) {
-                        const force =
-                            (1 - difference / 35) *
-                            ripple.life *
-                            2.4;
-
-                        this.x += dx / distance * force * delta;
-                        this.y += dy / distance * force * delta;
-                    }
-                }
-
-                if (this.x < -10) this.x = width + 10;
-                if (this.x > width + 10) this.x = -10;
-
-                if (this.y < -10) this.y = height + 10;
-                if (this.y > height + 10) this.y = -10;
-            }
-
-            draw(time) {
-                const twinkle = reducedMotion
-                    ? .8
-                    : .75 + Math.sin(
-                        time * this.speed + this.phase
-                    ) * .25;
-
-                ctx.beginPath();
-
-                ctx.arc(
-                    this.x,
-                    this.y,
-                    this.radius,
-                    0,
-                    Math.PI * 2
-                );
-
-                ctx.fillStyle =
-                    `rgba(220,220,225,${this.opacity * twinkle})`;
-
-                ctx.fill();
+                wavePhaseA[row] = progress * 3;
+                wavePhaseB[row] = progress * 2.2;
             }
         }
 
         function resizeCanvas() {
-            width = window.innerWidth;
-            height = window.innerHeight;
+            if (!ctx) return;
 
-            pixelRatio = Math.min(
+            const oldWidth = width;
+            const oldHeight = height;
+            const oldCount = particleCount;
+
+            width = Math.max(1, window.innerWidth);
+            height = Math.max(1, window.innerHeight);
+
+            dpr = Math.min(
                 window.devicePixelRatio || 1,
-                2
+                1.5
             );
 
-            canvas.width = Math.round(width * pixelRatio);
-            canvas.height = Math.round(height * pixelRatio);
+            canvas.width = Math.round(width * dpr);
+            canvas.height = Math.round(height * dpr);
 
-            canvas.style.width = width + "px";
-            canvas.style.height = height + "px";
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-            ctx.setTransform(
-                pixelRatio, 0, 0, pixelRatio, 0, 0
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+
+            particleCount = Math.round(
+                clamp(
+                    width * height / 26000,
+                    CONFIG.minParticles,
+                    CONFIG.maxParticles
+                )
             );
 
-            const count = Math.floor(
-                clamp(width * height / 12500, 32, 145)
-            );
+            const maxDistance = width < 650
+                ? CONFIG.mobileLinkDistance
+                : CONFIG.desktopLinkDistance;
 
-            particles = Array.from(
-                { length: count },
-                () => new Particle()
-            );
-        }
+            maxDistSq = maxDistance * maxDistance;
+            invMaxDistSq = 1 / maxDistSq;
 
-        function drawConnections() {
-            const maxDistance = width < 650 ? 105 : 145;
-
-            const maxDistanceSquared =
-                maxDistance * maxDistance;
-
-            ctx.lineWidth = .65;
-
-            for (let i = 0; i < particles.length; i++) {
-                const a = particles[i];
-
-                for (let j = i + 1; j < particles.length; j++) {
-                    const b = particles[j];
-
-                    const dx = a.x - b.x;
-                    const dy = a.y - b.y;
-
-                    const distanceSquared = dx * dx + dy * dy;
-
-                    if (distanceSquared > maxDistanceSquared) {
-                        continue;
-                    }
-
-                    const distance = Math.sqrt(distanceSquared);
-
-                    const opacity =
-                        (1 - distance / maxDistance) * .135;
-
-                    ctx.beginPath();
-                    ctx.moveTo(a.x, a.y);
-                    ctx.lineTo(b.x, b.y);
-
-                    ctx.strokeStyle =
-                        `rgba(190,190,200,${opacity})`;
-
-                    ctx.stroke();
-                }
-
-                if (!pointer.active || reducedMotion) {
+            for (let i = 0; i < particleCount; i++) {
+                if (i < oldCount && oldWidth && oldHeight) {
+                    px[i] *= width / oldWidth;
+                    py[i] *= height / oldHeight;
                     continue;
                 }
 
-                const cursorDistance = Math.hypot(
-                    a.x - pointer.x,
-                    a.y - pointer.y
-                );
+                px[i] = random(0, width);
+                py[i] = random(0, height);
 
-                if (cursorDistance < 185) {
-                    ctx.beginPath();
-                    ctx.moveTo(a.x, a.y);
-                    ctx.lineTo(pointer.x, pointer.y);
+                vx[i] = random(-.15, .15);
+                vy[i] = random(-.13, .13);
 
-                    ctx.strokeStyle =
-                        `rgba(235,235,240,${
-                            (1 - cursorDistance / 185) * .2
-                        })`;
+                radius[i] = random(.45, 1.45);
+                opacity[i] = random(.12, .48);
 
-                    ctx.stroke();
+                phase[i] = random(0, TAU);
+                speed[i] = random(.25, .8);
+            }
+
+            buildWaveCache();
+
+            canvasResizePending = false;
+        }
+
+        /* ========================================
+           PARTICLE SIMULATION
+        ======================================== */
+
+        function updateParticles(time, delta) {
+            const pointerActive =
+                pointer.active && !reducedMotion;
+
+            const mouseX = pointer.x;
+            const mouseY = pointer.y;
+
+            for (let i = 0; i < particleCount; i++) {
+                const angle = time * speed[i] + phase[i];
+
+                const sin = Math.sin(angle);
+                const cos = Math.cos(angle);
+
+                let x = px[i];
+                let y = py[i];
+
+                particleAlpha[i] =
+                    opacity[i] * (.75 + sin * .25);
+
+                if (reducedMotion) continue;
+
+                x += (vx[i] + sin * .035) * delta;
+                y += (vy[i] + cos * .035) * delta;
+
+                if (pointerActive) {
+                    const dx = x - mouseX;
+                    const dy = y - mouseY;
+
+                    const distSq = dx * dx + dy * dy;
+
+                    if (distSq < POINTER_RADIUS_SQ) {
+                        const falloff =
+                            1 - distSq * INV_POINTER_RADIUS_SQ;
+
+                        const force =
+                            falloff * falloff * .009 * delta;
+
+                        x += dx * force;
+                        y += dy * force;
+                    }
                 }
+
+                for (let j = 0; j < ripples.length; j++) {
+                    const ripple = ripples[j];
+
+                    if (ripple.life <= 0) continue;
+
+                    const dx = x - ripple.x;
+                    const dy = y - ripple.y;
+
+                    const distSq = dx * dx + dy * dy;
+
+                    if (
+                        distSq < ripple.outerSq &&
+                        distSq > ripple.innerSq
+                    ) {
+                        const difference = Math.abs(
+                            distSq - ripple.radiusSq
+                        );
+
+                        const falloff = Math.max(
+                            0,
+                            1 - difference /
+                            (70 * ripple.radius + 1225)
+                        );
+
+                        const force =
+                            falloff *
+                            ripple.life *
+                            2.4 *
+                            delta /
+                            (ripple.radius + 12);
+
+                        x += dx * force;
+                        y += dy * force;
+                    }
+                }
+
+                if (x < -10) x = width + 10;
+                else if (x > width + 10) x = -10;
+
+                if (y < -10) y = height + 10;
+                else if (y > height + 10) y = -10;
+
+                px[i] = x;
+                py[i] = y;
             }
         }
 
-        function drawWaves(time) {
-            const rows = width < 650 ? 15 : 25;
-            const step = width < 650 ? 16 : 12;
+        function drawParticles() {
+            ctx.fillStyle = "#dcdce1";
 
-            const baseY = height * .72;
-            const amplitude = Math.min(height * .11, 105);
-
-            ctx.lineWidth = .65;
-
-            for (let row = 0; row < rows; row++) {
-                const progress = row / rows;
+            for (let i = 0; i < particleCount; i++) {
+                ctx.globalAlpha = particleAlpha[i];
 
                 ctx.beginPath();
 
-                for (
-                    let x = -step;
-                    x <= width + step;
-                    x += step
-                ) {
-                    const normalizedX = x / width;
+                ctx.arc(
+                    px[i],
+                    py[i],
+                    radius[i],
+                    0,
+                    TAU
+                );
 
-                    let y = baseY +
-                        (progress - .5) * height * .32;
+                ctx.fill();
+            }
 
-                    y += Math.sin(
-                        normalizedX * 6.5 +
-                        time * .22 +
-                        progress * 3
-                    ) * amplitude;
+            ctx.globalAlpha = 1;
+        }
 
-                    y += Math.cos(
-                        normalizedX * 10 -
-                        time * .16 +
-                        progress * 2.2
-                    ) * amplitude * .35;
+        /* ========================================
+           BATCHED PARTICLE CONNECTIONS
+        ======================================== */
 
-                    y += Math.sin(
-                        normalizedX * 3.5 +
-                        time * .13
-                    ) * 23;
+        function addConnection(bucket, x1, y1, x2, y2) {
+            const buffer = lineBuffers[bucket];
 
-                    if (pointer.active && !reducedMotion) {
-                        const distance = Math.hypot(
-                            x - pointer.x,
-                            y - pointer.y
-                        );
+            const offset = lineCounts[bucket];
 
-                        if (distance < 300) {
-                            y -= Math.pow(
-                                1 - distance / 300,
-                                2
-                            ) * 55;
+            buffer[offset] = x1;
+            buffer[offset + 1] = y1;
+            buffer[offset + 2] = x2;
+            buffer[offset + 3] = y2;
+
+            lineCounts[bucket] = offset + 4;
+        }
+
+        function drawConnections() {
+            lineCounts.fill(0);
+
+            const mouseX = pointer.x;
+            const mouseY = pointer.y;
+
+            const pointerActive =
+                pointer.active && !reducedMotion;
+
+            for (let i = 0; i < particleCount; i++) {
+                const x = px[i];
+                const y = py[i];
+
+                for (let j = i + 1; j < particleCount; j++) {
+                    const dx = x - px[j];
+                    const dy = y - py[j];
+
+                    const distSq = dx * dx + dy * dy;
+
+                    if (distSq >= maxDistSq) continue;
+
+                    const strength =
+                        1 - distSq * invMaxDistSq;
+
+                    const bucket = Math.min(
+                        6,
+                        (strength * strength * 7) | 0
+                    );
+
+                    addConnection(
+                        bucket,
+                        x,
+                        y,
+                        px[j],
+                        py[j]
+                    );
+                }
+
+                if (!pointerActive) continue;
+
+                const dx = x - mouseX;
+                const dy = y - mouseY;
+
+                const distSq = dx * dx + dy * dy;
+
+                if (distSq < POINTER_LINK_SQ) {
+                    const strength =
+                        1 - distSq * INV_POINTER_LINK_SQ;
+
+                    const bucket = Math.min(
+                        7,
+                        (strength * strength * 8) | 0
+                    );
+
+                    addConnection(
+                        bucket,
+                        x,
+                        y,
+                        mouseX,
+                        mouseY
+                    );
+                }
+            }
+
+            ctx.lineWidth = .65;
+            ctx.strokeStyle = "#bebec8";
+
+            for (let i = 0; i < LINE_BUCKETS; i++) {
+                const count = lineCounts[i];
+
+                if (!count) continue;
+
+                const buffer = lineBuffers[i];
+
+                ctx.globalAlpha = lineOpacity[i];
+                ctx.beginPath();
+
+                for (let j = 0; j < count; j += 4) {
+                    ctx.moveTo(
+                        buffer[j],
+                        buffer[j + 1]
+                    );
+
+                    ctx.lineTo(
+                        buffer[j + 2],
+                        buffer[j + 3]
+                    );
+                }
+
+                ctx.stroke();
+            }
+
+            ctx.globalAlpha = 1;
+        }
+
+        /* ========================================
+           OPTIMIZED WAVE RENDERER
+           Cached trigonometry for horizontal samples.
+        ======================================== */
+
+        function drawWaves(time) {
+            const mouseX = pointer.x;
+            const mouseY = pointer.y;
+
+            const pointerActive =
+                pointer.active && !reducedMotion;
+
+            const phaseC = time * .13;
+
+            const sinC = Math.sin(phaseC);
+            const cosC = Math.cos(phaseC);
+
+            for (let i = 0; i < waveColumns; i++) {
+                waveOffsetC[i] = (
+                    waveSinC[i] * cosC +
+                    waveCosC[i] * sinC
+                ) * 23;
+            }
+
+            ctx.strokeStyle = "#b4b4be";
+            ctx.lineWidth = .65;
+
+            for (let row = 0; row < waveRows; row++) {
+                if (waveAlpha[row] < .002) continue;
+
+                const phaseA =
+                    time * .22 + wavePhaseA[row];
+
+                const phaseB =
+                    -time * .16 + wavePhaseB[row];
+
+                const sinA = Math.sin(phaseA) * waveAmplitude;
+                const cosA = Math.cos(phaseA) * waveAmplitude;
+
+                const sinB =
+                    Math.sin(phaseB) * waveAmplitude * .35;
+
+                const cosB =
+                    Math.cos(phaseB) * waveAmplitude * .35;
+
+                const base = waveBase[row];
+
+                ctx.globalAlpha = waveAlpha[row];
+                ctx.beginPath();
+
+                for (let i = 0; i < waveColumns; i++) {
+                    const x = waveX[i];
+
+                    let y =
+                        base +
+                        waveSinA[i] * cosA +
+                        waveCosA[i] * sinA +
+                        waveCosB[i] * cosB -
+                        waveSinB[i] * sinB +
+                        waveOffsetC[i];
+
+                    if (pointerActive) {
+                        const dx = x - mouseX;
+
+                        if (dx > -300 && dx < 300) {
+                            const dy = y - mouseY;
+
+                            const distSq = dx * dx + dy * dy;
+
+                            if (distSq < WAVE_RADIUS_SQ) {
+                                const influence =
+                                    1 - distSq * INV_WAVE_RADIUS_SQ;
+
+                                const smooth =
+                                    influence * influence;
+
+                                y -= smooth * smooth * 55;
+                            }
                         }
                     }
 
-                    if (x === -step) {
+                    if (i === 0) {
                         ctx.moveTo(x, y);
                     } else {
                         ctx.lineTo(x, y);
                     }
                 }
 
-                const alpha =
-                    Math.sin(progress * Math.PI) * .075;
-
-                ctx.strokeStyle =
-                    `rgba(180,180,190,${alpha})`;
-
                 ctx.stroke();
             }
+
+            ctx.globalAlpha = 1;
         }
 
-        function drawRipples(delta) {
-            for (const ripple of ripples) {
+        /* ========================================
+           CLICK RIPPLES
+        ======================================== */
+
+        function createRipple(x, y) {
+            const ripple = ripples[nextRipple];
+
+            ripple.x = x;
+            ripple.y = y;
+            ripple.radius = 0;
+            ripple.radiusSq = 0;
+            ripple.innerSq = 0;
+            ripple.outerSq = 1225;
+            ripple.life = 1;
+
+            nextRipple =
+                (nextRipple + 1) % CONFIG.maxRipples;
+        }
+
+        function updateRipples(delta) {
+            for (let i = 0; i < ripples.length; i++) {
+                const ripple = ripples[i];
+
+                if (ripple.life <= 0) continue;
+
                 ripple.radius += 4 * delta;
                 ripple.life -= .014 * delta;
 
+                const inner = Math.max(
+                    0,
+                    ripple.radius - 35
+                );
+
+                const outer = ripple.radius + 35;
+
+                ripple.radiusSq =
+                    ripple.radius * ripple.radius;
+
+                ripple.innerSq = inner * inner;
+                ripple.outerSq = outer * outer;
+            }
+        }
+
+        function drawRipples() {
+            ctx.strokeStyle = "#ebebf0";
+            ctx.lineWidth = .7;
+
+            for (let i = 0; i < ripples.length; i++) {
+                const ripple = ripples[i];
+
                 if (ripple.life <= 0) continue;
+
+                ctx.globalAlpha = ripple.life * .16;
 
                 ctx.beginPath();
 
@@ -3817,84 +4213,93 @@
                     ripple.y,
                     ripple.radius,
                     0,
-                    Math.PI * 2
+                    TAU
                 );
 
-                ctx.strokeStyle =
-                    `rgba(235,235,240,${ripple.life * .16})`;
-
-                ctx.lineWidth = .7;
                 ctx.stroke();
             }
 
-            ripples = ripples.filter(
-                ripple => ripple.life > 0
-            );
+            ctx.globalAlpha = 1;
         }
 
-        let previousFrame = performance.now();
-        let animationTime = 0;
+        function renderBackground(delta, seconds) {
+            if (!ctx) return;
 
-        function animateBackground(now) {
-            if (document.hidden && !reducedMotion) {
-                previousFrame = now;
-                requestAnimationFrame(animateBackground);
-                return;
+            if (canvasResizePending) {
+                resizeCanvas();
             }
-
-            const delta = Math.min(
-                (now - previousFrame) / 16.67,
-                2.5
-            );
-
-            previousFrame = now;
 
             if (!reducedMotion) {
-                animationTime += delta / 60;
+                animationTime += seconds;
             }
 
-            ctx.clearRect(0, 0, width, height);
+            const mouseSmoothing =
+                1 - Math.exp(-5.35 * seconds);
 
-            pointer.x = lerp(
-                pointer.x,
-                pointer.targetX,
-                .085
+            pointer.x +=
+                (pointer.targetX - pointer.x) *
+                mouseSmoothing;
+
+            pointer.y +=
+                (pointer.targetY - pointer.y) *
+                mouseSmoothing;
+
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = "#09090b";
+
+            ctx.fillRect(
+                0,
+                0,
+                width + 1,
+                height + 1
             );
 
-            pointer.y = lerp(
-                pointer.y,
-                pointer.targetY,
-                .085
+            updateRipples(delta);
+
+            updateParticles(
+                animationTime,
+                delta
             );
 
             drawWaves(animationTime);
-
-            for (const particle of particles) {
-                particle.update(animationTime, delta);
-            }
-
             drawConnections();
-
-            for (const particle of particles) {
-                particle.draw(animationTime);
-            }
-
-            drawRipples(delta);
-
-            if (!reducedMotion) {
-                requestAnimationFrame(animateBackground);
-            }
+            drawParticles();
+            drawRipples();
         }
 
+        /* ========================================
+           POINTER INPUT
+           Event handlers only store coordinates.
+        ======================================== */
+
         window.addEventListener("pointermove", event => {
+            if (reducedMotion) return;
+
             if (!pointer.active) {
                 pointer.x = event.clientX;
                 pointer.y = event.clientY;
             }
 
             pointer.active = true;
+
             pointer.targetX = event.clientX;
             pointer.targetY = event.clientY;
+        }, { passive: true });
+
+        window.addEventListener("pointerdown", event => {
+            if (reducedMotion) return;
+
+            if (
+                event.target instanceof Element &&
+                event.target.closest(".player, .language")
+            ) {
+                return;
+            }
+
+            createRipple(
+                event.clientX,
+                event.clientY
+            );
         }, { passive: true });
 
         document.documentElement.addEventListener(
@@ -3914,145 +4319,285 @@
             pointer.active = false;
         }, { passive: true });
 
-        window.addEventListener("blur", () => {
-            pointer.active = false;
-        });
-
-        window.addEventListener("pointerdown", event => {
-            if (reducedMotion) return;
-
-            if (event.target.closest(
-                ".player, .language"
-            )) return;
-
-            ripples.push({
-                x: event.clientX,
-                y: event.clientY,
-                radius: 0,
-                life: 1
-            });
-
-            if (ripples.length > 6) {
-                ripples.shift();
-            }
-        }, { passive: true });
-
-        let resizeTimer;
-
-        window.addEventListener("resize", () => {
-            clearTimeout(resizeTimer);
-
-            resizeTimer = setTimeout(() => {
-                resizeCanvas();
-
-                if (reducedMotion) {
-                    animateBackground(performance.now());
-                }
-            }, 120);
-        });
-
-        resizeCanvas();
-        requestAnimationFrame(animateBackground);
-
         /* ========================================
-           PROFILE CARD 3D TILT
+           GPU-ACCELERATED 3D TILT
         ======================================== */
 
         const card = $("#card");
+        const cardStage = $("#cardStage");
+        const cardGlow = $("#cardGlow");
 
-        if (finePointer && !reducedMotion) {
-            let targetX = 0;
-            let targetY = 0;
+        const tiltEnabled =
+            finePointer && !reducedMotion;
 
-            let currentX = 0;
-            let currentY = 0;
+        const tilt = {
+            active: false,
+            moving: false,
+            rectDirty: true,
+            inputDirty: false,
 
-            let tiltFrame = null;
+            rect: null,
 
-            function updateTilt() {
-                currentX = lerp(currentX, targetX, .085);
-                currentY = lerp(currentY, targetY, .085);
+            pointerX: 0,
+            pointerY: 0,
 
-                card.style.transform = `
-                    perspective(1400px)
-                    rotateX(${currentX}deg)
-                    rotateY(${currentY}deg)
-                `;
+            targetX: 0,
+            targetY: 0,
 
-                if (
-                    Math.abs(currentX - targetX) > .005 ||
-                    Math.abs(currentY - targetY) > .005
-                ) {
-                    tiltFrame = requestAnimationFrame(updateTilt);
-                } else {
-                    tiltFrame = null;
+            currentX: 0,
+            currentY: 0,
 
-                    if (!targetX && !targetY) {
-                        card.style.transform = "";
+            glowX: 0,
+            glowY: 0
+        };
+
+        const spotlight = {
+            element: null,
+            glow: null,
+            rect: null,
+
+            radius: 170,
+
+            pointerX: 0,
+            pointerY: 0,
+
+            dirty: false,
+            rectDirty: false
+        };
+
+        function resetTilt() {
+            tilt.active = false;
+            tilt.inputDirty = false;
+
+            tilt.targetX = 0;
+            tilt.targetY = 0;
+
+            tilt.moving = true;
+        }
+
+        if (tiltEnabled) {
+            cardStage.addEventListener(
+                "pointerenter",
+                event => {
+                    tilt.active = true;
+                    tilt.rectDirty = true;
+                    tilt.inputDirty = true;
+
+                    tilt.pointerX = event.clientX;
+                    tilt.pointerY = event.clientY;
+                },
+                { passive: true }
+            );
+
+            cardStage.addEventListener(
+                "pointermove",
+                event => {
+                    tilt.pointerX = event.clientX;
+                    tilt.pointerY = event.clientY;
+                    tilt.inputDirty = true;
+                },
+                { passive: true }
+            );
+
+            cardStage.addEventListener(
+                "pointerleave",
+                resetTilt
+            );
+
+            $$(".spotlight").forEach(element => {
+                const glow = document.createElement("span");
+
+                glow.className = "spotlight-glow";
+                glow.setAttribute("aria-hidden", "true");
+
+                element.prepend(glow);
+
+                const glowRadius = element.classList.contains(
+                    "github-banner"
+                ) ? 320 : 170;
+
+                element.addEventListener(
+                    "pointerenter",
+                    event => {
+                        spotlight.element = element;
+                        spotlight.glow = glow;
+                        spotlight.radius = glowRadius;
+
+                        spotlight.pointerX = event.clientX;
+                        spotlight.pointerY = event.clientY;
+
+                        spotlight.dirty = true;
+                        spotlight.rectDirty = true;
+                    },
+                    { passive: true }
+                );
+
+                element.addEventListener(
+                    "pointermove",
+                    event => {
+                        spotlight.pointerX = event.clientX;
+                        spotlight.pointerY = event.clientY;
+
+                        spotlight.dirty = true;
+                    },
+                    { passive: true }
+                );
+
+                element.addEventListener(
+                    "pointerleave",
+                    () => {
+                        if (spotlight.element === element) {
+                            spotlight.element = null;
+                            spotlight.glow = null;
+                            spotlight.dirty = false;
+                        }
                     }
-                }
+                );
+            });
+
+            window.addEventListener("scroll", () => {
+                tilt.rectDirty = true;
+                tilt.inputDirty = tilt.active;
+
+                spotlight.rectDirty = true;
+                spotlight.dirty = !!spotlight.element;
+            }, { passive: true });
+
+            if ("ResizeObserver" in window) {
+                const cardObserver = new ResizeObserver(() => {
+                    tilt.rectDirty = true;
+                    tilt.inputDirty = tilt.active;
+
+                    spotlight.rectDirty = true;
+                    spotlight.dirty = !!spotlight.element;
+                });
+
+                cardObserver.observe(cardStage);
+            }
+        }
+
+        function updateTilt(seconds) {
+            if (!tiltEnabled) return;
+
+            /*
+               Geometry reads first.
+               DOM writes happen afterwards.
+            */
+
+            if (tilt.active && tilt.rectDirty) {
+                tilt.rect = cardStage.getBoundingClientRect();
+
+                tilt.rectDirty = false;
             }
 
-            function requestTilt() {
-                if (tiltFrame === null) {
-                    tiltFrame = requestAnimationFrame(updateTilt);
-                }
+            if (
+                spotlight.element &&
+                spotlight.rectDirty
+            ) {
+                spotlight.rect =
+                    spotlight.element.getBoundingClientRect();
+
+                spotlight.rectDirty = false;
             }
 
-            card.addEventListener("pointermove", event => {
-                const rect = card.getBoundingClientRect();
+            if (
+                tilt.active &&
+                tilt.inputDirty &&
+                tilt.rect
+            ) {
+                const rect = tilt.rect;
+
+                const localX = tilt.pointerX - rect.left;
+                const localY = tilt.pointerY - rect.top;
 
                 const x = clamp(
-                    (event.clientX - rect.left) / rect.width,
-                    0, 1
+                    localX / rect.width,
+                    0,
+                    1
                 );
 
                 const y = clamp(
-                    (event.clientY - rect.top) / rect.height,
-                    0, 1
+                    localY / rect.height,
+                    0,
+                    1
                 );
 
-                targetX = (.5 - y) * 5;
-                targetY = (x - .5) * 7;
+                tilt.targetX = (.5 - y) * 5;
+                tilt.targetY = (x - .5) * 7;
 
-                card.style.setProperty(
-                    "--mx",
-                    `${x * 100}%`
-                );
+                tilt.glowX = localX - 440;
+                tilt.glowY = localY - 440;
 
-                card.style.setProperty(
-                    "--my",
-                    `${y * 100}%`
-                );
+                cardGlow.style.transform =
+                    `translate3d(${tilt.glowX}px,` +
+                    `${tilt.glowY}px,0)`;
 
-                requestTilt();
-            });
-
-            function resetTilt() {
-                targetX = 0;
-                targetY = 0;
-                requestTilt();
+                tilt.inputDirty = false;
+                tilt.moving = true;
             }
 
-            card.addEventListener("pointerleave", resetTilt);
-            window.addEventListener("blur", resetTilt);
+            if (
+                spotlight.dirty &&
+                spotlight.glow &&
+                spotlight.rect
+            ) {
+                const x =
+                    spotlight.pointerX -
+                    spotlight.rect.left -
+                    spotlight.radius;
 
-            $$(".spotlight").forEach(element => {
-                element.addEventListener("pointermove", event => {
-                    const rect = element.getBoundingClientRect();
+                const y =
+                    spotlight.pointerY -
+                    spotlight.rect.top -
+                    spotlight.radius;
 
-                    element.style.setProperty(
-                        "--px",
-                        `${event.clientX - rect.left}px`
-                    );
+                spotlight.glow.style.transform =
+                    `translate3d(${x}px,${y}px,0)`;
 
-                    element.style.setProperty(
-                        "--py",
-                        `${event.clientY - rect.top}px`
-                    );
-                });
-            });
+                spotlight.dirty = false;
+            }
+
+            if (!tilt.moving) return;
+
+            /*
+               Time-based interpolation keeps the same
+               animation speed at 60, 120, 144 and 180 Hz.
+            */
+
+            const smoothing =
+                1 - Math.exp(-5.35 * seconds);
+
+            tilt.currentX +=
+                (tilt.targetX - tilt.currentX) *
+                smoothing;
+
+            tilt.currentY +=
+                (tilt.targetY - tilt.currentY) *
+                smoothing;
+
+            if (
+                Math.abs(tilt.currentX - tilt.targetX) < .003 &&
+                Math.abs(tilt.currentY - tilt.targetY) < .003
+            ) {
+                tilt.currentX = tilt.targetX;
+                tilt.currentY = tilt.targetY;
+
+                tilt.moving = false;
+            }
+
+            card.style.transform =
+                `translateZ(0) ` +
+                `rotateX(${tilt.currentX.toFixed(4)}deg) ` +
+                `rotateY(${tilt.currentY.toFixed(4)}deg)`;
         }
+
+        window.addEventListener("blur", () => {
+            pointer.active = false;
+
+            if (tiltEnabled) {
+                resetTilt();
+            }
+        });
 
         /* ========================================
            GENERATIVE DARK AMBIENT
@@ -4064,6 +4609,7 @@
                 this.context = null;
                 this.master = null;
                 this.analyser = null;
+
                 this.bus = null;
                 this.reverb = null;
                 this.delay = null;
@@ -4074,11 +4620,6 @@
                 this.chordIndex = 0;
                 this.nextChordTime = 0;
                 this.scheduler = null;
-
-                /*
-                    D minor ambient progression:
-                    Dm9 - Bbmaj7 - Fmaj7 - Cadd9
-                */
 
                 this.chords = [
                     [38, 45, 53, 60, 64],
@@ -4108,14 +4649,18 @@
                     context.sampleRate
                 );
 
-                for (let channel = 0; channel < 2; channel++) {
-                    const data = impulse.getChannelData(channel);
+                const left = impulse.getChannelData(0);
+                const right = impulse.getChannelData(1);
 
-                    for (let i = 0; i < length; i++) {
-                        data[i] =
-                            (Math.random() * 2 - 1) *
-                            Math.pow(1 - i / length, decay);
-                    }
+                for (let i = 0; i < length; i++) {
+                    const envelope =
+                        Math.pow(1 - i / length, decay);
+
+                    left[i] =
+                        (Math.random() * 2 - 1) * envelope;
+
+                    right[i] =
+                        (Math.random() * 2 - 1) * envelope;
                 }
 
                 return impulse;
@@ -4169,19 +4714,20 @@
                 this.bus.connect(lowpass);
                 lowpass.connect(compressor);
 
-                // Spacious stereo reverb
+                // Stereo reverb
 
                 this.reverb = context.createConvolver();
                 this.reverb.buffer = this.createImpulse();
 
                 const reverbGain = context.createGain();
+
                 reverbGain.gain.value = .42;
 
                 lowpass.connect(this.reverb);
                 this.reverb.connect(reverbGain);
                 reverbGain.connect(compressor);
 
-                // Soft filtered delay
+                // Filtered delay
 
                 this.delay = context.createDelay(2);
                 this.delay.delayTime.value = .78;
@@ -4196,6 +4742,7 @@
                 delayFilter.frequency.value = 950;
 
                 const delayGain = context.createGain();
+
                 delayGain.gain.value = .16;
 
                 lowpass.connect(this.delay);
@@ -4262,6 +4809,7 @@
                 filter.frequency.value = 800;
 
                 const gain = context.createGain();
+
                 gain.gain.value = .025;
 
                 source.connect(filter);
@@ -4306,7 +4854,9 @@
 
                 const frequency = this.frequency(midi);
 
-                [-4, 4].forEach((detune, index) => {
+                let remainingLayers = 2;
+
+                for (let index = 0; index < 2; index++) {
                     const oscillator =
                         context.createOscillator();
 
@@ -4314,7 +4864,9 @@
                         index === 0 ? "sine" : "triangle";
 
                     oscillator.frequency.value = frequency;
-                    oscillator.detune.value = detune;
+
+                    oscillator.detune.value =
+                        index === 0 ? -4 : 4;
 
                     const layerGain = context.createGain();
 
@@ -4334,18 +4886,22 @@
                         oscillator.disconnect();
                         layerGain.disconnect();
 
-                        if (index === 1) {
+                        remainingLayers--;
+
+                        if (remainingLayers === 0) {
                             envelope.disconnect();
                             panner.disconnect();
                         }
                     };
-                });
+                }
             }
 
             createBell(midi, start) {
                 const context = this.context;
 
-                const oscillator = context.createOscillator();
+                const oscillator =
+                    context.createOscillator();
+
                 const envelope = context.createGain();
 
                 oscillator.type = "sine";
@@ -4361,7 +4917,10 @@
                     panner.pan.value = random(-.65, .65);
                 }
 
-                envelope.gain.setValueAtTime(.0001, start);
+                envelope.gain.setValueAtTime(
+                    .0001,
+                    start
+                );
 
                 envelope.gain.exponentialRampToValueAtTime(
                     random(.018, .037),
@@ -4390,15 +4949,15 @@
             scheduleChord(start) {
                 const chord = this.chords[this.chordIndex];
 
-                chord.forEach((note, index) => {
+                for (let i = 0; i < chord.length; i++) {
                     this.createPad(
-                        note,
-                        start + index * .16,
+                        chord[i],
+                        start + i * .16,
                         13.5,
-                        index < 2 ? .11 : .061,
+                        i < 2 ? .11 : .061,
                         random(-.45, .45)
                     );
-                });
+                }
 
                 const melody = [
                     chord[2] + 12,
@@ -4426,7 +4985,8 @@
                 }
 
                 this.chordIndex =
-                    (this.chordIndex + 1) % this.chords.length;
+                    (this.chordIndex + 1) %
+                    this.chords.length;
             }
 
             schedule() {
@@ -4440,6 +5000,7 @@
 
                 while (this.nextChordTime < now + 2) {
                     this.scheduleChord(this.nextChordTime);
+
                     this.nextChordTime += 9.6;
                 }
             }
@@ -4493,7 +5054,7 @@
         }
 
         /* ========================================
-           AUDIO PLAYER UI
+           OPTIMIZED AUDIO VISUALIZER
         ======================================== */
 
         const ambient = new AmbientEngine();
@@ -4505,14 +5066,53 @@
         const volumeIcon = $("#volumeIcon");
         const volumeSlider = $("#volume");
 
-        const equalizerBars = $$("#equalizer span");
+        const equalizerBars = Array.from(
+            $$("#equalizer span")
+        );
+
+        const VISUALIZER_INTERVAL =
+            1000 / CONFIG.visualizerFPS;
+
+        const FREQUENCY_BANDS = [
+            [40, 95],
+            [95, 155],
+            [155, 230],
+            [230, 330],
+            [330, 520],
+            [520, 900]
+        ];
+
+        const bandStart = new Uint16Array(6);
+        const bandEnd = new Uint16Array(6);
+
+        const previousBarValues = new Int16Array(6);
+
+        previousBarValues.fill(-1);
+
+        /*
+           Precomputed scale transforms.
+           No dynamic string allocation per audio frame.
+        */
+
+        const scaleTransforms = Array.from(
+            { length: 256 },
+            (_, index) => {
+                const normalized = index / 255;
+
+                const scale =
+                    (3 + Math.pow(normalized, 1.25) * 20) / 23;
+
+                return `translateZ(0) scaleY(${scale.toFixed(4)})`;
+            }
+        );
+
+        let frequencyData = null;
+
+        let lastVisualizerUpdate = 0;
 
         let muted = false;
         let audioFailed = false;
         let audioBusy = false;
-
-        let frequencyData = null;
-        let visualizerFrame = null;
 
         const savedVolume = Number(
             storage.get("avatoch-volume", "35")
@@ -4521,6 +5121,92 @@
         volumeSlider.value = Number.isFinite(savedVolume)
             ? clamp(savedVolume, 0, 100)
             : 35;
+
+        let volumeValue = Number(volumeSlider.value);
+
+        function initializeVisualizer() {
+            if (!ambient.analyser || frequencyData) return;
+
+            frequencyData = new Uint8Array(
+                ambient.analyser.frequencyBinCount
+            );
+
+            const binSize =
+                ambient.context.sampleRate /
+                ambient.analyser.fftSize;
+
+            for (let i = 0; i < FREQUENCY_BANDS.length; i++) {
+                bandStart[i] = Math.floor(
+                    FREQUENCY_BANDS[i][0] / binSize
+                );
+
+                bandEnd[i] = Math.min(
+                    frequencyData.length - 1,
+                    Math.ceil(
+                        FREQUENCY_BANDS[i][1] / binSize
+                    )
+                );
+            }
+        }
+
+        function resetVisualizer() {
+            for (let i = 0; i < equalizerBars.length; i++) {
+                if (previousBarValues[i] === 0) continue;
+
+                equalizerBars[i].style.transform =
+                    scaleTransforms[0];
+
+                previousBarValues[i] = 0;
+            }
+        }
+
+        function updateVisualizer(now) {
+            if (
+                reducedMotion ||
+                !ambient.playing ||
+                !ambient.analyser ||
+                !frequencyData ||
+                muted ||
+                volumeValue === 0
+            ) {
+                return;
+            }
+
+            if (
+                now - lastVisualizerUpdate <
+                VISUALIZER_INTERVAL
+            ) {
+                return;
+            }
+
+            lastVisualizerUpdate = now;
+
+            ambient.analyser.getByteFrequencyData(
+                frequencyData
+            );
+
+            for (let i = 0; i < 6; i++) {
+                let peak = 0;
+
+                const start = bandStart[i];
+                const end = bandEnd[i];
+
+                for (let bin = start; bin <= end; bin++) {
+                    const value = frequencyData[bin];
+
+                    if (value > peak) {
+                        peak = value;
+                    }
+                }
+
+                if (previousBarValues[i] === peak) continue;
+
+                equalizerBars[i].style.transform =
+                    scaleTransforms[peak];
+
+                previousBarValues[i] = peak;
+            }
+        }
 
         function updatePlayerUI() {
             const t = translations[language];
@@ -4535,8 +5221,7 @@
                 ambient.playing ? t.pause : t.play
             );
 
-            const silent =
-                muted || Number(volumeSlider.value) === 0;
+            const silent = muted || volumeValue === 0;
 
             volumeIcon.setAttribute(
                 "href",
@@ -4555,82 +5240,15 @@
 
             volumeSlider.style.setProperty(
                 "--volume",
-                `${volumeSlider.value}%`
+                `${volumeValue}%`
             );
 
             $("#trackType").textContent = audioFailed
                 ? t.audioUnavailable
                 : "GENERATIVE AMBIENT";
-        }
 
-        function drawVisualizer() {
-            if (
-                !ambient.playing ||
-                !ambient.analyser ||
-                reducedMotion
-            ) {
-                equalizerBars.forEach(bar => {
-                    bar.style.height = "3px";
-                });
-
-                visualizerFrame = null;
-                return;
-            }
-
-            if (!frequencyData) {
-                frequencyData = new Uint8Array(
-                    ambient.analyser.frequencyBinCount
-                );
-            }
-
-            ambient.analyser.getByteFrequencyData(
-                frequencyData
-            );
-
-            const bands = [
-                [40, 95],
-                [95, 155],
-                [155, 230],
-                [230, 330],
-                [330, 520],
-                [520, 900]
-            ];
-
-            const binSize =
-                ambient.context.sampleRate /
-                ambient.analyser.fftSize;
-
-            equalizerBars.forEach((bar, index) => {
-                const [low, high] = bands[index];
-
-                const start = Math.floor(low / binSize);
-                const end = Math.ceil(high / binSize);
-
-                let peak = 0;
-
-                for (let bin = start; bin <= end; bin++) {
-                    peak = Math.max(
-                        peak,
-                        frequencyData[bin] || 0
-                    );
-                }
-
-                const barHeight = muted ||
-                    Number(volumeSlider.value) === 0
-                    ? 3
-                    : 3 + Math.pow(peak / 255, 1.25) * 20;
-
-                bar.style.height = `${barHeight}px`;
-            });
-
-            visualizerFrame =
-                requestAnimationFrame(drawVisualizer);
-        }
-
-        function startVisualizer() {
-            if (visualizerFrame === null && !reducedMotion) {
-                visualizerFrame =
-                    requestAnimationFrame(drawVisualizer);
+            if (silent || !ambient.playing) {
+                resetVisualizer();
             }
         }
 
@@ -4642,19 +5260,26 @@
             try {
                 if (ambient.playing) {
                     await ambient.pause();
+
+                    resetVisualizer();
                 } else {
                     await ambient.play();
 
+                    initializeVisualizer();
+
                     audioFailed = false;
-                    startVisualizer();
+                    lastVisualizerUpdate = 0;
                 }
             } catch (error) {
                 console.warn("Audio unavailable:", error);
 
                 audioFailed = true;
                 ambient.playing = false;
+
+                resetVisualizer();
             } finally {
                 audioBusy = false;
+
                 updatePlayerUI();
             }
         }
@@ -4664,21 +5289,51 @@
         volumeSlider.addEventListener("input", () => {
             muted = false;
 
-            const value = Number(volumeSlider.value);
+            volumeValue = Number(volumeSlider.value);
 
-            ambient.setVolume(value);
+            ambient.setVolume(volumeValue);
 
-            storage.set(
-                "avatoch-volume",
-                String(value)
+            volumeSlider.style.setProperty(
+                "--volume",
+                `${volumeValue}%`
             );
 
-            updatePlayerUI();
+            volumeIcon.setAttribute(
+                "href",
+                volumeValue === 0
+                    ? "#i-muted"
+                    : "#i-volume"
+            );
+
+            muteButton.setAttribute(
+                "aria-label",
+                volumeValue === 0
+                    ? translations[language].unmute
+                    : translations[language].mute
+            );
+
+            if (volumeValue === 0) {
+                resetVisualizer();
+            }
+        });
+
+        /*
+           Save only after the user finishes dragging.
+           Avoid synchronous localStorage writes per input event.
+        */
+
+        volumeSlider.addEventListener("change", () => {
+            storage.set(
+                "avatoch-volume",
+                String(volumeValue)
+            );
         });
 
         muteButton.addEventListener("click", () => {
-            if (Number(volumeSlider.value) === 0) {
+            if (volumeValue === 0) {
+                volumeValue = 35;
                 volumeSlider.value = 35;
+
                 muted = false;
 
                 storage.set("avatoch-volume", "35");
@@ -4687,11 +5342,145 @@
             }
 
             ambient.setVolume(
-                muted ? 0 : Number(volumeSlider.value)
+                muted ? 0 : volumeValue
             );
 
             updatePlayerUI();
         });
+
+        /* ========================================
+           UNIFIED ANIMATION ENGINE
+           One requestAnimationFrame loop.
+        ======================================== */
+
+        let animationFrame = null;
+        let previousFrame = 0;
+
+        function renderFrame(now) {
+            animationFrame = null;
+
+            if (document.hidden) return;
+
+            const elapsed = previousFrame
+                ? Math.min(now - previousFrame, 33.333)
+                : 16.667;
+
+            previousFrame = now;
+
+            const seconds = elapsed * .001;
+
+            const delta = elapsed * .06;
+
+            updateTilt(seconds);
+
+            renderBackground(delta, seconds);
+
+            updateVisualizer(now);
+
+            if (!reducedMotion) {
+                animationFrame =
+                    requestAnimationFrame(renderFrame);
+            }
+        }
+
+        function startRendering() {
+            if (
+                document.hidden ||
+                animationFrame !== null
+            ) {
+                return;
+            }
+
+            previousFrame = 0;
+
+            animationFrame =
+                requestAnimationFrame(renderFrame);
+        }
+
+        function stopRendering() {
+            if (animationFrame !== null) {
+                cancelAnimationFrame(animationFrame);
+
+                animationFrame = null;
+            }
+
+            previousFrame = 0;
+        }
+
+        /* ========================================
+           PAGE VISIBILITY OPTIMIZATION
+        ======================================== */
+
+        document.addEventListener(
+            "visibilitychange",
+            () => {
+                if (document.hidden) {
+                    stopRendering();
+
+                    pointer.active = false;
+
+                    if (tiltEnabled) {
+                        resetTilt();
+                    }
+
+                    return;
+                }
+
+                /*
+                   Audio remains independent.
+                   Reset frame timing to avoid jumps.
+                */
+
+                lastVisualizerUpdate = 0;
+
+                tilt.rectDirty = true;
+                spotlight.rectDirty = true;
+
+                if (
+                    width !== window.innerWidth ||
+                    height !== window.innerHeight ||
+                    dpr !== Math.min(
+                        window.devicePixelRatio || 1,
+                        1.5
+                    )
+                ) {
+                    canvasResizePending = true;
+                }
+
+                if (ambient.playing) {
+                    ambient.schedule();
+                }
+
+                startRendering();
+            }
+        );
+
+        window.addEventListener("pagehide", () => {
+            stopRendering();
+        });
+
+        window.addEventListener("pageshow", () => {
+            startRendering();
+        });
+
+        /* ========================================
+           OPTIMIZED RESIZE
+        ======================================== */
+
+        let resizeTimer = null;
+
+        window.addEventListener("resize", () => {
+            tilt.rectDirty = true;
+            spotlight.rectDirty = true;
+
+            clearTimeout(resizeTimer);
+
+            resizeTimer = setTimeout(() => {
+                canvasResizePending = true;
+
+                startRendering();
+            }, 120);
+        }, { passive: true });
 
         /* ========================================
            ENTER EXPERIENCE
@@ -4706,7 +5495,6 @@
 
             entered = true;
 
-            // Start audio directly from the user's gesture.
             toggleAudio();
 
             intro.classList.add("leaving");
@@ -4722,8 +5510,12 @@
                 preventScroll: true
             });
 
+            tilt.rectDirty = true;
+
             setTimeout(() => {
                 intro.remove();
+
+                tilt.rectDirty = true;
             }, reducedMotion ? 30 : 950);
         }
 
@@ -4735,6 +5527,7 @@
                 (event.key === "Enter" || event.key === " ")
             ) {
                 event.preventDefault();
+
                 enterWebsite();
             }
         });
@@ -4744,7 +5537,10 @@
         ======================================== */
 
         setLanguage(language);
+
         updatePlayerUI();
+
+        startRendering();
     </script>
 
 </body>
