@@ -3262,7 +3262,7 @@
                         <span id="trackTypeFull" class="track-type-full">GENERATIVE AMBIENT</span>
                         <span id="trackTypeShort" class="track-type-short">AMBIENT</span>
                     </span>
-                    <span class="track-position" id="trackPosition" aria-hidden="true">1/4</span>
+                    <span class="track-position" id="trackPosition" aria-hidden="true">1/3</span>
                 </div>
             </div>
 
@@ -3452,7 +3452,7 @@
                 trackNavigation: "Track navigation",
                 previousTrack: "Previous track",
                 nextTrack: "Next track",
-                trackNames: ["After Midnight", "Lamplight", "Quiet Orbit", "Window Rain"],
+                trackNames: ["After Midnight", "Lamplight", "Quiet Orbit"],
                 trackGenre: "GENERATIVE AMBIENT",
                 trackGenreShort: "AMBIENT",
                 audioUnavailableShort: "NO AUDIO",
@@ -3510,7 +3510,7 @@
                 trackNavigation: "Переключение треков",
                 previousTrack: "Предыдущий трек",
                 nextTrack: "Следующий трек",
-                trackNames: ["After Midnight", "Lamplight", "Quiet Orbit", "Window Rain"],
+                trackNames: ["After Midnight", "Lamplight", "Quiet Orbit"],
                 trackGenre: "ЭМБИЕНТ",
                 trackGenreShort: "ЭМБИЕНТ",
                 audioUnavailableShort: "НЕТ ЗВУКА",
@@ -4782,7 +4782,7 @@
         ];
 
         // After Midnight keeps its own original .65 bus level.
-        const COMPOSITION_LEVELS = [1, .77, .34, 1];
+        const COMPOSITION_LEVELS = [1, .77, .34];
 
         // Lamplight: felt tines with independent harmonic and amplitude decay.
         // The score has an opening statement, a minor bridge, and a quiet return.
@@ -5103,240 +5103,6 @@
         }
 
 
-        // Window Rain: one continuous made-in-browser weather layer, a few
-        // close drops behind glass, and long gaps between the felt-like chords.
-        function setupWindowRain(engine) {
-            const c = engine.context;
-            const scene = engine.scene;
-            const makeFilter = (type, hz) => {
-                const f = c.createBiquadFilter();
-                f.type = type;
-                f.frequency.value = hz;
-                f.Q.value = .55;
-                return f;
-            };
-            const connected = (a, b) => { a.connect(b); return b; };
-            const rate = 16000;
-
-            const airHP = makeFilter("highpass", 100);
-            const airLP = makeFilter("lowpass", 2260);
-            const airLevel = c.createGain();
-            airLevel.gain.value = .36;
-            connected(connected(connected(airHP, airLP), airLevel), engine.bus);
-            scene.rainBed = airHP;
-
-            const glass = makeFilter("lowpass", 1480);
-            const glassHP = makeFilter("highpass", 174);
-            connected(connected(glassHP, glass), engine.bus);
-            scene.rainGlass = glassHP;
-
-            const notes = makeFilter("lowpass", 670);
-            notes.connect(engine.bus);
-            const room = c.createConvolver();
-            const roomRate = c.sampleRate;
-            const roomFrames = Math.floor(roomRate * 3.15);
-            const impulse = c.createBuffer(2, roomFrames, roomRate);
-            for (let ch = 0; ch < 2; ch++) {
-                const ir = impulse.getChannelData(ch);
-                const pre = Math.floor(roomRate * (.024 + ch * .005));
-                let dust = 0;
-                for (let i = pre; i < ir.length; i++) {
-                    const x = (i - pre) / (ir.length - pre);
-                    dust = .68 * dust + .32 * (Math.random() * 2 - 1);
-                    ir[i] = dust * Math.min(1, x * 40) * Math.pow(1 - x, 3.8);
-                }
-            }
-            room.buffer = impulse;
-            const wet = c.createGain();
-            wet.gain.value = .26;
-            connected(connected(connected(notes, room), wet), engine.bus);
-            scene.rainNotes = notes;
-
-            // Short, generated kernels are only used as variably pitched
-            // single drops. No source in this score ever loops.
-            scene.rainTaps = [.15, .20, .29].map((length, index) => {
-                const b = c.createBuffer(1, Math.ceil(rate * length), rate);
-                const wave = b.getChannelData(0);
-                let shade = 0;
-                const f = [365, 435, 295][index];
-                for (let i = 0; i < wave.length; i++) {
-                    const t = i / rate;
-                    const x = i / (wave.length - 1);
-                    const attack = Math.min(1, t / .016);
-                    const rise = attack * attack * (3 - 2 * attack);
-                    shade += .23 * (Math.random() * 2 - 1 - shade);
-                    const membrane = Math.sin(2 * Math.PI * f * t) * Math.exp(-t * 29);
-                    wave[i] = (.78 * shade + .19 * membrane) * rise * Math.pow(1 - x, 3.4);
-                }
-                return b;
-            });
-
-            scene.rainRate = rate;
-            scene.rainPhase = [
-                Math.random() * 2 * Math.PI,
-                Math.random() * 2 * Math.PI,
-                Math.random() * 2 * Math.PI
-            ];
-            scene.rainEpoch = null;
-            scene.rainPhraseAt = null;
-            scene.rainChord = 0;
-            engine.trackNodes.push(airHP, airLP, airLevel, glassHP, glass, notes, room, wet);
-        }
-
-        function scheduleWindowRain(engine, start, step) {
-            const c = engine.context;
-            const s = engine.scene;
-            const rand = (a, b) => a + Math.random() * (b - a);
-            const rate = s.rainRate;
-            // Each buffer lasts one musical scheduling step plus an equal-power
-            // overlap. Long intensity curves span many buffers without resets.
-            const interval = rand(6.6, 8.1);
-            const overlap = 1.28;
-            const length = Math.ceil((interval + overlap) * rate);
-            const weather = c.createBuffer(2, length, rate);
-            const left = weather.getChannelData(0);
-            const right = weather.getChannelData(1);
-            const fresh = s.rainEpoch === null;
-            if (fresh) {
-                s.rainEpoch = start;
-                s.rainPhraseAt = start + rand(4.5, 8);
-            }
-            const origin = start - s.rainEpoch;
-            const intensity = t => .81
-                + .15 * Math.sin(s.rainPhase[0] + t * 2 * Math.PI / 143)
-                + .10 * Math.sin(s.rainPhase[1] + t * 2 * Math.PI / 223)
-                + .055 * Math.sin(s.rainPhase[2] + t * 2 * Math.PI / 31);
-
-            let mid = 0, low = 0, wispsL = 0, wispsR = 0, woolL = 0, woolR = 0;
-            let density = 0, target = 0;
-            for (let i = 0; i < length; i++) {
-                const t = i / rate;
-                if ((i & 127) === 0) {
-                    density = intensity(origin + t);
-                    target = intensity(origin + t + 128 / rate);
-                }
-                const storm = density + (target - density) * (i & 127) / 128;
-                const inFade = i === 0 ? 0 : Math.min(1, t / overlap);
-                const outFade = i === length - 1 ? 0 : Math.min(1, (length - 1 - i) / (rate * overlap));
-                const edge = inFade === 1 && outFade === 1
-                    ? 1 : Math.sin(Math.PI * .5 * Math.min(inFade, outFade));
-
-                mid += .44 * (Math.random() * 2 - 1 - mid);
-                low += .105 * (mid - low);
-                wispsL += .36 * (Math.random() * 2 - 1 - wispsL);
-                wispsR += .36 * (Math.random() * 2 - 1 - wispsR);
-                woolL += .094 * (wispsL - woolL);
-                woolR += .094 * (wispsR - woolR);
-                const sheet = .67 * (mid - low) + .39 * low;
-                const gain = .445 * storm * edge;
-                left[i] = gain * Math.tanh(1.65 * (sheet * .74 + .51 * (wispsL - woolL) + .19 * woolL));
-                right[i] = gain * Math.tanh(1.65 * (sheet * .74 + .51 * (wispsR - woolR) + .19 * woolR));
-            }
-
-            const drizzle = c.createBufferSource();
-            drizzle.buffer = weather;
-            drizzle.connect(s.rainBed);
-            drizzle.onended = () => drizzle.disconnect();
-            engine.rememberVoice(drizzle);
-            drizzle.start(start);
-
-            // Sparse glass taps with an irregular renewal process, not a beat.
-            const tap = (at, amount) => {
-                const source = c.createBufferSource();
-                const gain = c.createGain();
-                const pan = c.createStereoPanner ? c.createStereoPanner() : c.createGain();
-                source.buffer = s.rainTaps[Math.floor(Math.random() * s.rainTaps.length)];
-                source.playbackRate.value = rand(.74, 1.20);
-                if (pan.pan) pan.pan.value = rand(-.76, .76);
-                gain.gain.value = amount;
-                source.connect(gain);
-                gain.connect(pan);
-                pan.connect(s.rainGlass);
-                source.onended = () => {
-                    source.disconnect();
-                    gain.disconnect();
-                    pan.disconnect();
-                };
-                engine.rememberVoice(source);
-                source.start(at);
-            };
-            const currentRain = intensity(origin + interval * .5);
-            let gap = rand(.48, 1.66);
-            let drops = 0;
-            while (gap < interval && drops < 10) {
-                tap(start + gap, rand(.023, .074) * currentRain);
-                if (gap + .30 < interval && drops < 9 && Math.random() < .18) {
-                    tap(start + gap + rand(.15, .30), rand(.014, .037) * currentRain);
-                    drops += 1;
-                }
-                drops += 1;
-                gap += (.32 - Math.log(Math.max(.001, 1 - Math.random())) * .92)
-                    / (.67 + .59 * currentRain);
-            }
-
-            // Warm E-flat/f-minor voicings deliberately leave negative space
-            // between phrases. An unpitched weather bed survives each rest.
-            if (s.rainPhraseAt < start) s.rainPhraseAt = start + rand(.35, 1.25);
-            if (s.rainPhraseAt < start + interval) {
-                const voicings = [
-                    [39, 46, 55], [41, 48, 56], [44, 51, 60],
-                    [46, 53, 60], [39, 51, 58], [44, 51, 58]
-                ];
-                const routes = [[1, 2, 5], [2, 3, 5], [0, 3, 4], [0, 1, 4], [1, 2, 5], [0, 1, 4]];
-                const first = s.rainPhraseAt;
-                const body = rand(26, 34);
-                const chord = voicings[s.rainChord];
-                // Some passing phrases are deliberately just open fifths.
-                const thin = s.rainChord !== 0 && Math.random() < .32;
-                const voiceCount = thin ? 2 : chord.length;
-                for (let i = 0; i < voiceCount; i++) {
-                    const when = first + i * rand(1.4, 2.8);
-                    const attack = rand(5.2, 9.0);
-                    const life = body - i * .65;
-                    const peak = [.054, .034, .024][i] * rand(.88, 1.06);
-                    const amp = c.createGain();
-                    const stereo = c.createStereoPanner ? c.createStereoPanner() : c.createGain();
-                    if (stereo.pan) stereo.pan.value = i === 0 ? rand(-.12, .12) : rand(-.46, .46);
-                    amp.connect(stereo);
-                    stereo.connect(s.rainNotes);
-                    amp.gain.setValueAtTime(0, when);
-                    amp.gain.linearRampToValueAtTime(peak * .22, when + attack * .38);
-                    amp.gain.linearRampToValueAtTime(peak, when + attack);
-                    amp.gain.linearRampToValueAtTime(peak * .68, when + life * .57);
-                    amp.gain.linearRampToValueAtTime(peak * .11, when + life - 2.8);
-                    amp.gain.linearRampToValueAtTime(0, when + life);
-                    const hz = 440 * Math.pow(2, (chord[i] - 69) / 12);
-                    let remaining = 2;
-                    for (let layer = 0; layer < 2; layer++) {
-                        const osc = c.createOscillator();
-                        const level = c.createGain();
-                        osc.type = "sine";
-                        osc.frequency.value = hz * (layer === 0 ? 1 : 2);
-                        osc.detune.value = layer === 0 ? 0 : rand(-1.1, 1.1);
-                        level.gain.value = layer === 0 ? .90 : .13;
-                        osc.connect(level);
-                        level.connect(amp);
-                        osc.onended = () => {
-                            osc.disconnect();
-                            level.disconnect();
-                            if (--remaining === 0) {
-                                amp.disconnect();
-                                stereo.disconnect();
-                            }
-                        };
-                        engine.rememberVoice(osc);
-                        osc.start(when);
-                        osc.stop(when + life + .05);
-                    }
-                }
-                const options = routes[s.rainChord];
-                s.rainChord = options[Math.floor(Math.random() * options.length)];
-                s.rainPhraseAt = first + rand(51, 79);
-            }
-
-            return interval;
-        }
-
         class AmbientEngine {
             constructor() {
                 this.context = null;
@@ -5541,7 +5307,7 @@
                 this.trackOutput.connect(this.master);
                 this.trackNodes = [this.bus, compressor, this.trackOutput];
 
-                const mount = [null, setupLamplight, setupQuietOrbit, setupWindowRain];
+                const mount = [null, setupLamplight, setupQuietOrbit];
                 mount[this.activeTrack](this);
                 this.nextChordTime = context.currentTime + .08;
                 if (fadeIn) this.fadeTrack(1, .42);
@@ -5861,7 +5627,7 @@
                         this.scheduleChord(start);
                         this.nextChordTime += 9.6;
                     } else {
-                        const compose = [null, scheduleLamplight, scheduleQuietOrbit, scheduleWindowRain];
+                        const compose = [null, scheduleLamplight, scheduleQuietOrbit];
                         const interval = compose[this.activeTrack](this, start, this.trackStep++);
                         if (!Number.isFinite(interval) || interval <= 0) {
                             throw new Error("Invalid composition interval");
