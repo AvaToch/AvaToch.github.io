@@ -1546,50 +1546,17 @@
             gap: 4px;
         }
 
-        .track-info { width: 143px; min-width: 0; }
-
-        .track-picker { position: relative; }
-
-        .track-picker::after {
-            content: "";
-            position: absolute;
-            right: 3px;
-            top: 6px;
-            width: 5px;
-            height: 5px;
-            border: solid var(--secondary);
-            border-width: 0 1px 1px 0;
-            transform: rotate(45deg);
-            pointer-events: none;
-        }
-
-        .track-select {
-            display: block;
-            width: 100%;
-            padding: 2px 14px 2px 0;
-            appearance: none;
-            -webkit-appearance: none;
-            background: transparent;
-            border: 0;
-            border-radius: 4px;
-            color: var(--text);
-            font: inherit;
+        .track-name {
             font-size: 12px;
             font-weight: 550;
-            text-overflow: ellipsis;
-            cursor: pointer;
+            white-space: nowrap;
         }
-
-        .track-select:focus-visible { outline: 1px solid var(--secondary); outline-offset: 3px; }
-        .track-select option { color: #e4e4e7; background: #17171b; }
 
         .track-type {
             font: 9px var(--mono);
             color: var(--muted);
             letter-spacing: .5px;
             white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
         }
 
         /* Fixed geometry, GPU-only animation */
@@ -2108,11 +2075,9 @@
                 height: 19px;
             }
 
-            .player { gap: 7px; padding-right: 11px; }
-
-            .equalizer { width: 27px; gap: 2px; }
-
-            .volume-control { gap: 5px; }
+            .player {
+                gap: 9px;
+            }
 
             .volume {
                 width: 45px;
@@ -3200,14 +3165,9 @@
 
         <div class="track-info">
 
-            <div class="track-picker">
-                <select class="track-select" id="ambientTrack" aria-label="Ambient track">
-                    <option value="midnight" selected>After Midnight</option>
-                    <option value="stillwater">Stillwater</option>
-                    <option value="mineral-dusk">Mineral Dusk</option>
-                    <option value="far-signals">Far Signals</option>
-                </select>
-            </div>
+            <span class="track-name">
+                After Midnight
+            </span>
 
             <span class="track-type" id="trackType">
                 GENERATIVE AMBIENT
@@ -3390,10 +3350,6 @@
                 unmute: "Unmute",
                 volume: "Volume",
 
-                playerLabel: "Ambient audio player",
-                trackPicker: "Ambient track",
-                trackGenre: "GENERATIVE AMBIENT",
-                trackNames: ["After Midnight", "Stillwater", "Mineral Dusk", "Far Signals"],
                 audioUnavailable: "AUDIO UNAVAILABLE"
             },
 
@@ -3444,10 +3400,6 @@
                 unmute: "Включить звук",
                 volume: "Громкость",
 
-                playerLabel: "Плеер эмбиента",
-                trackPicker: "Эмбиент-трек",
-                trackGenre: "ГЕНЕРАТИВНЫЙ ЭМБИЕНТ",
-                trackNames: ["After Midnight", "Тихая вода", "Минеральные сумерки", "Дальние сигналы"],
                 audioUnavailable: "ЗВУК НЕДОСТУПЕН"
             }
         };
@@ -4707,70 +4659,29 @@
            Web Audio API
         ======================================== */
 
-        // Keep only the live scene and one crossfading scene. Each scene owns
-        // all sources and graph nodes, including the original track's ambience.
-        class MixScene {
-            constructor(id, context, output) {
-                this.id = id;
-                this.context = context;
-                this.sources = new Map();
-                this.fader = context.createGain();
-                this.fader.gain.value = 0;
-                this.fader.connect(output);
-                this.nodes = [this.fader];
-                this.fade = { from: 0, to: 0, start: 0, end: 0 };
-            }
+        class AmbientEngine {
+            constructor() {
+                this.context = null;
+                this.master = null;
+                this.analyser = null;
 
-            fadeTo(to, start, duration) {
-                const f = this.fade;
-                const from = f.end <= start ? f.to :
-                    f.from + (f.to - f.from) *
-                    clamp((start - f.start) / (f.end - f.start), 0, 1);
-                const gain = this.fader.gain;
-                gain.cancelScheduledValues(start);
-                gain.setValueAtTime(from, start);
-                gain.linearRampToValueAtTime(to, start + duration);
-                this.fade = { from, to, start, end: start + duration };
-            }
+                this.bus = null;
+                this.reverb = null;
+                this.delay = null;
 
-            trackSource(source, cleanup = source.onended) {
-                const finish = () => {
-                    if (!this.sources.delete(source)) return;
-                    source.onended = null;
-                    source.disconnect();
-                    if (cleanup) cleanup();
-                };
+                this.playing = false;
+                this.initialized = false;
 
-                this.sources.set(source, finish);
-                source.onended = finish;
-            }
-
-            dispose() {
-                // Detach the whole graph first, including its feedback loop.
-                for (const node of this.nodes) node.disconnect();
-                this.nodes.length = 0;
-                for (const [source, finish] of this.sources) {
-                    try {
-                        source.stop();
-                    } catch {
-                        // A source can finish between two audio renders.
-                    }
-                    finish();
-                }
-            }
-        }
-
-        class MidnightScene extends MixScene {
-            constructor(id, context, output) {
-                super(id, context, output);
                 this.chordIndex = 0;
+                this.nextChordTime = 0;
+                this.scheduler = null;
+
                 this.chords = [
                     [38, 45, 53, 60, 64],
                     [34, 41, 50, 57, 62],
                     [41, 48, 57, 60, 64],
                     [36, 43, 52, 62, 67]
                 ];
-                this.initialize();
             }
 
             frequency(midi) {
@@ -4811,7 +4722,31 @@
             }
 
             initialize() {
-                const context = this.context;
+                if (this.initialized) return;
+
+                const AudioContextClass =
+                    window.AudioContext ||
+                    window.webkitAudioContext;
+
+                if (!AudioContextClass) {
+                    throw new Error(
+                        "Web Audio API unavailable"
+                    );
+                }
+
+                const context = new AudioContextClass();
+
+                this.context = context;
+
+                this.master = context.createGain();
+                this.master.gain.value = 0;
+
+                this.analyser = context.createAnalyser();
+
+                this.analyser.fftSize = 2048;
+                this.analyser.smoothingTimeConstant = .85;
+                this.analyser.minDecibels = -95;
+                this.analyser.maxDecibels = -25;
 
                 const compressor =
                     context.createDynamicsCompressor();
@@ -4874,14 +4809,16 @@
                 delayFilter.connect(delayGain);
                 delayGain.connect(compressor);
 
-                compressor.connect(this.fader);
-                this.nodes.push(this.bus, lowpass, compressor, this.reverb,
-                    reverbGain, this.delay, feedback, delayFilter, delayGain);
+                compressor.connect(this.master);
+                this.master.connect(this.analyser);
+                this.analyser.connect(context.destination);
 
                 this.createAtmosphere();
 
                 this.nextChordTime =
                     context.currentTime + .08;
+
+                this.initialized = true;
             }
 
             createAtmosphere() {
@@ -4934,10 +4871,6 @@
                 filter.connect(gain);
                 gain.connect(this.bus);
 
-                this.trackSource(source, () => {
-                    filter.disconnect();
-                    gain.disconnect();
-                });
                 source.start();
             }
 
@@ -5015,7 +4948,6 @@
                             panner.disconnect();
                         }
                     };
-                    this.trackSource(oscillator);
                 }
             }
 
@@ -5067,7 +4999,6 @@
                     envelope.disconnect();
                     panner.disconnect();
                 };
-                this.trackSource(oscillator);
             }
 
             scheduleChord(start) {
@@ -5114,6 +5045,8 @@
             }
 
             schedule() {
+                if (!this.playing || !this.context) return;
+
                 const now = this.context.currentTime;
 
                 if (this.nextChordTime < now - .5) {
@@ -5127,313 +5060,51 @@
                 }
             }
 
-        }
-
-        // Harmonic maps with rests, alternate paths and cadences. Voicings
-        // overlap at uneven intervals; these are scores, not sample loops.
-        const ambientScores = {
-            stillwater: {
-                chords: [
-                    [38, 45, 53, 57, 64], [34, 45, 50, 57, 60],
-                    [41, 48, 55, 60, 65], [36, 43, 52, 55, 62],
-                    [31, 43, 53, 57, 62], [38, 45, 52, 57, 65]
-                ],
-                paths: [[1, 2, 4], [2, 4, 5], [3, 5, 1], [4, 1, 5], [5, 2], [0, 1, 3]],
-                dwell: [16, 25], filter: [590, 1100], ratio: 2,
-                layer: .14, detune: 2, space: [5.2, .34], level: .94,
-                colour: "sine", spark: [.26, 12], spread: .62
-            },
-            "mineral-dusk": {
-                chords: [
-                    [33, 40, 48, 55, 59], [29, 41, 48, 55, 60],
-                    [36, 43, 50, 55, 64], [31, 43, 50, 57, 60],
-                    [38, 45, 53, 57, 64], [33, 45, 52, 59, 64]
-                ],
-                paths: [[1, 4], [3, 2, 0], [3, 4, 1], [4, 1, 5], [5, 3], [0, 3]],
-                dwell: [19, 29], filter: [390, 750], ratio: 1,
-                layer: .23, detune: 4, space: [4.1, .26], level: .90,
-                colour: "triangle", spark: [.18, 0], spread: .36
-            },
-            "far-signals": {
-                chords: [
-                    [40, 47, 54, 59, 66], [35, 47, 54, 61, 64],
-                    [38, 45, 52, 57, 64], [33, 45, 52, 59, 66],
-                    [42, 49, 56, 61, 64], [40, 47, 54, 61, 69]
-                ],
-                paths: [[1, 3, 4], [2, 5], [3, 4, 1], [4, 5, 0], [5, 1], [0, 2, 4]],
-                dwell: [22, 33], filter: [770, 1600], ratio: 3,
-                layer: .085, detune: 1.1, space: [6.8, .45], level: .87,
-                colour: "sine", spark: [.55, 12], spread: .72
-            }
-        };
-
-        // One quiet stereo room per new track. Share the immutable impulse
-        // across visits so quick track changes don't allocate large buffers.
-        const ambientRooms = new Map();
-
-        function getAmbientRoom(context, id, duration) {
-            if (ambientRooms.has(id)) return ambientRooms.get(id);
-
-            const length = Math.floor(context.sampleRate * duration);
-            const buffer = context.createBuffer(2, length, context.sampleRate);
-            const first = Math.floor(context.sampleRate * .055);
-            const rise = context.sampleRate * .08;
-            for (let channel = 0; channel < 2; channel++) {
-                const samples = buffer.getChannelData(channel);
-                let shade = 0;
-                for (let i = first; i < length; i++) {
-                    shade += .24 * (random(-1, 1) - shade);
-                    const x = (i - first) / (length - first);
-                    samples[i] = shade * Math.min(1, (i - first) / rise) *
-                        Math.pow(1 - x, 3.2);
-                }
-            }
-
-            ambientRooms.set(id, buffer);
-            return buffer;
-        }
-
-        class ScoreScene extends MixScene {
-            constructor(id, context, output) {
-                super(id, context, output);
-
-                this.score = ambientScores[id];
-                this.index = 0;
-                this.phrase = 0;
-                this.next = context.currentTime + .07;
-
-                this.bus = context.createGain();
-                this.bus.gain.value = this.score.level;
-                const highpass = context.createBiquadFilter();
-                highpass.type = "highpass";
-                highpass.frequency.value = 31;
-                highpass.Q.value = .55;
-                const convolver = context.createConvolver();
-                convolver.buffer = getAmbientRoom(context, id, this.score.space[0]);
-                const wet = context.createGain();
-                wet.gain.value = this.score.space[1];
-                const compressor = context.createDynamicsCompressor();
-                compressor.threshold.value = -19;
-                compressor.knee.value = 18;
-                compressor.ratio.value = 2.8;
-                compressor.attack.value = .065;
-                compressor.release.value = .48;
-
-                this.bus.connect(highpass);
-                highpass.connect(compressor);
-                highpass.connect(convolver);
-                convolver.connect(wet);
-                wet.connect(compressor);
-                compressor.connect(this.fader);
-                this.nodes.push(this.bus, highpass, convolver, wet, compressor);
-            }
-
-            voice(midi, start, life, volume, pan, open, first = false) {
-                const c = this.context;
-                const score = this.score;
-                const filter = c.createBiquadFilter();
-                const amp = c.createGain();
-                const stereo = c.createStereoPanner ? c.createStereoPanner() : c.createGain();
-                const overtone = c.createGain();
-                const body = c.createOscillator();
-                const halo = c.createOscillator();
-                const hz = 440 * Math.pow(2, (midi - 69) / 12);
-                const attack = first ? random(1.05, 2.25) :
-                    life < 17 ? random(2.4, 4.5) : random(5.3, 9.2);
-                const release = start + life * .62;
-                const end = start + life;
-
-                if (stereo.pan) stereo.pan.value = pan;
-                body.type = "sine";
-                body.frequency.value = hz;
-                halo.type = score.colour;
-                halo.frequency.value = hz * score.ratio;
-                halo.detune.value = random(-score.detune, score.detune);
-                overtone.gain.value = score.layer;
-                filter.type = "lowpass";
-                filter.Q.value = .42;
-                filter.frequency.setValueAtTime(open * .68, start);
-                filter.frequency.linearRampToValueAtTime(open, start + life * .49);
-                filter.frequency.linearRampToValueAtTime(open * .77, end);
-
-                // Cosine-like ease without a hard front edge or an audible
-                // cutoff. No beat-grid, clicks, or ringing bell attacks.
-                amp.gain.setValueAtTime(0, start);
-                amp.gain.linearRampToValueAtTime(volume * .18, start + attack * .30);
-                amp.gain.linearRampToValueAtTime(volume, start + attack);
-                amp.gain.linearRampToValueAtTime(volume * .70, release);
-                amp.gain.linearRampToValueAtTime(volume * .08, end - 1);
-                amp.gain.linearRampToValueAtTime(0, end);
-
-                body.connect(filter);
-                halo.connect(overtone);
-                overtone.connect(filter);
-                filter.connect(amp);
-                amp.connect(stereo);
-                stereo.connect(this.bus);
-
-                let remaining = 2;
-                const releaseVoice = () => {
-                    if (--remaining) return;
-                    overtone.disconnect();
-                    filter.disconnect();
-                    amp.disconnect();
-                    stereo.disconnect();
-                };
-
-                for (const osc of [body, halo]) {
-                    this.trackSource(osc, releaseVoice);
-                    osc.start(start);
-                    osc.stop(end + .03);
-                }
-            }
-
-            schedule() {
-                const c = this.context;
-                const s = this.score;
-                const now = c.currentTime;
-                // Hidden tabs can throttle JS timers; queue extra audio time.
-                const ahead = document.hidden ? 68 : 2;
-                if (this.next < now - .10) this.next = now + .06;
-
-                while (this.next < now + ahead) {
-                    const start = this.next;
-                    const chord = s.chords[this.index];
-                    const first = this.phrase === 0;
-                    const dwell = random(s.dwell[0], s.dwell[1]);
-                    const arc = .5 + .5 * Math.sin(this.phrase * .47 - .8);
-                    const open = random(s.filter[0], s.filter[1]) * (.88 + .18 * arc);
-
-                    for (let i = 0; i < chord.length; i++) {
-                        if (i === 4 && !first && Math.random() > .39 + .27 * arc) continue;
-                        const at = start + (first ? i * .12 : random(0, 2.6));
-                        const life = dwell + random(5.8, 11.6) - (at - start);
-                        const peak = (i === 0 ? .130 : i === 1 ? .082 : i === 4 ? .029 : .062) *
-                            random(.86, 1.10);
-                        const pan = i < 2 ? random(-.15, .15) : random(-s.spread, s.spread);
-                        this.voice(chord[i], at, life, peak, pan, open, first);
-                    }
-
-                    if (!first && Math.random() < s.spark[0] * (.72 + .28 * arc)) {
-                        const note = chord[3 + Number(Math.random() > .4)] + s.spark[1];
-                        this.voice(note, start + random(5.3, dwell * .58),
-                            random(11.5, 16.8), random(.013, .023),
-                            random(-s.spread, s.spread), open * 1.15);
-                    }
-
-                    const choices = s.paths[this.index];
-                    this.index = choices[Math.floor(Math.random() * choices.length)];
-                    this.next += dwell;
-                    this.phrase += 1;
-                }
-            }
-        }
-
-        class AmbientEngine {
-            constructor() {
-                this.context = null;
-                this.master = null;
-                this.analyser = null;
-                this.active = null;
-                this.retiring = null;
-                this.selected = "midnight";
-                this.scheduler = null;
-                this.playing = false;
-            }
-
-            initialize() {
-                if (this.context) return;
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContextClass) throw new Error("Web Audio API unavailable");
-
-                const context = new AudioContextClass();
-                this.master = context.createGain();
-                this.master.gain.value = 0;
-                this.analyser = context.createAnalyser();
-                this.analyser.fftSize = 2048;
-                this.analyser.smoothingTimeConstant = .85;
-                this.analyser.minDecibels = -95;
-                this.analyser.maxDecibels = -25;
-                this.master.connect(this.analyser);
-                this.analyser.connect(context.destination);
-                this.context = context;
-            }
-
-            makeScene(id) {
-                const Scene = id === "midnight" ? MidnightScene : ScoreScene;
-                return new Scene(id, this.context, this.master);
-            }
-
-            select(id) {
-                if (id !== "midnight" && !Object.prototype.hasOwnProperty.call(ambientScores, id)) return;
-                this.selected = id;
-                if (this.playing) this.schedule();
-            }
-
             setVolume(value) {
-                if (!this.master) return;
+                if (!this.master || !this.context) return;
+
                 const now = this.context.currentTime;
-                const gain = Math.pow(value / 100, 1.6) * .85;
+
+                const gain =
+                    Math.pow(value / 100, 1.6) * .85;
+
                 this.master.gain.cancelScheduledValues(now);
-                this.master.gain.setTargetAtTime(gain, now, .08);
-            }
 
-            schedule() {
-                if (!this.playing) return;
-                const now = this.context.currentTime;
-                const duration = 1.15;
-                if (this.retiring && this.retiring.fade.end <= now) {
-                    this.retiring.dispose();
-                    this.retiring = null;
-                }
-
-                if (!this.active) {
-                    this.active = this.makeScene(this.selected);
-                    // The original starts at its existing master level.
-                    this.active.fadeTo(1, this.context.currentTime, .02);
-                } else if (this.selected !== this.active.id) {
-                    if (this.retiring && this.retiring.id === this.selected) {
-                        [this.active, this.retiring] = [this.retiring, this.active];
-                        this.active.fadeTo(1, now, duration);
-                        this.retiring.fadeTo(0, now, duration);
-                    } else if (!this.retiring) {
-                        const next = this.makeScene(this.selected);
-                        const start = this.context.currentTime;
-                        this.retiring = this.active;
-                        this.active = next;
-                        this.active.fadeTo(1, start, duration);
-                        this.retiring.fadeTo(0, start, duration);
-                    }
-                    // If both slots are occupied, the latest selection is
-                    // picked once a slot frees. No extra graph or timer.
-                }
-
-                this.active.schedule();
+                this.master.gain.setTargetAtTime(
+                    gain,
+                    now,
+                    .08
+                );
             }
 
             async play() {
                 this.initialize();
+
                 await this.context.resume();
 
-                if (this.active && this.active.id !== this.selected) {
-                    this.active.dispose();
-                    this.active = null;
-                    this.retiring?.dispose();
-                    this.retiring = null;
-                }
-
                 this.playing = true;
-                this.setVolume(muted ? 0 : Number(volumeSlider.value));
+
+                this.setVolume(
+                    muted ? 0 : Number(volumeSlider.value)
+                );
+
                 this.schedule();
+
                 clearInterval(this.scheduler);
-                this.scheduler = setInterval(() => this.schedule(), 250);
+
+                this.scheduler = setInterval(() => {
+                    this.schedule();
+                }, 750);
             }
 
             async pause() {
+                if (!this.context) return;
+
                 this.playing = false;
+
                 clearInterval(this.scheduler);
-                this.scheduler = null;
-                if (this.context) await this.context.suspend();
+
+                await this.context.suspend();
             }
         }
 
@@ -5443,7 +5114,6 @@
 
         const ambient = new AmbientEngine();
 
-        const trackSelector = $("#ambientTrack");
         const playButton = $("#playButton");
         const playIcon = $("#playIcon");
 
@@ -5628,16 +5298,9 @@
                 `${volumeValue}%`
             );
 
-            $("#player").setAttribute("aria-label", t.playerLabel);
-            trackSelector.setAttribute("aria-label", t.trackPicker);
-            for (let i = 0; i < trackSelector.options.length; i++) {
-                trackSelector.options[i].textContent = t.trackNames[i];
-            }
-            trackSelector.value = ambient.selected;
-
             $("#trackType").textContent = audioFailed
                 ? t.audioUnavailable
-                : t.trackGenre;
+                : "GENERATIVE AMBIENT";
 
             if (silent || !ambient.playing) {
                 resetVisualizer();
@@ -5675,11 +5338,6 @@
                 updatePlayerUI();
             }
         }
-
-        trackSelector.addEventListener("change", () => {
-            ambient.select(trackSelector.value);
-            if (!ambient.playing) resetVisualizer();
-        });
 
         playButton.addEventListener("click", toggleAudio);
 
@@ -5813,7 +5471,6 @@
             () => {
                 if (document.hidden) {
                     stopRendering();
-                    if (ambient.playing) ambient.schedule();
 
                     pointer.active = false;
 
