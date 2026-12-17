@@ -3510,7 +3510,7 @@
                 trackNavigation: "Переключение треков",
                 previousTrack: "Предыдущий трек",
                 nextTrack: "Следующий трек",
-                trackNames: ["After Midnight", "Ламповый свет", "Тихая орбита", "Дождь за окном"],
+                trackNames: ["After Midnight", "Lamplight", "Quiet Orbit", "Window Rain"],
                 trackGenre: "ЭМБИЕНТ",
                 trackGenreShort: "ЭМБИЕНТ",
                 audioUnavailableShort: "НЕТ ЗВУКА",
@@ -4773,56 +4773,569 @@
            Web Audio API
         ======================================== */
 
-        // MIDI scores only: every track uses the same pad, bell, and effects.
-        const AMBIENT_SCORES = [
-            {
-                // After Midnight: the original voicings and cadence.
-                seconds: 9.6,
-                bellCeiling: 127,
-                chords: [
-                    [38, 45, 53, 60, 64],
-                    [34, 41, 50, 57, 62],
-                    [41, 48, 57, 60, 64],
-                    [36, 43, 52, 62, 67]
-                ]
-            },
-            {
-                // Lamplight: E-flat major, warm sixths and guided bass.
-                // Eb6, Cm7, Abmaj7, Bb6.
-                seconds: 10.8,
-                bellCeiling: 72,
-                chords: [
-                    [39, 46, 55, 60, 63],
-                    [36, 43, 51, 58, 63],
-                    [44, 51, 55, 60, 63],
-                    [34, 41, 50, 55, 62]
-                ]
-            },
-            {
-                // Quiet Orbit: E minor, a B3 pedal and widely voiced chords.
-                // Em(add9), Gmaj7, Cmaj7, D6/9.
-                seconds: 12.6,
-                bellCeiling: 76,
-                chords: [
-                    [40, 47, 55, 59, 66],
-                    [43, 50, 54, 59, 67],
-                    [36, 43, 52, 59, 64],
-                    [38, 45, 54, 59, 64]
-                ]
-            },
-            {
-                // Window Rain: C minor, a closer register and gentle motion.
-                // Cm, Ab, Fm, Bb.
-                seconds: 8.7,
-                bellCeiling: 67,
-                chords: [
-                    [36, 43, 51, 55, 60],
-                    [44, 51, 56, 60, 63],
-                    [41, 48, 53, 56, 60],
-                    [34, 41, 50, 53, 62]
-                ]
-            }
+        // Retain the original score and DSP of After Midnight.
+        const MIDNIGHT_CHORDS = [
+            [38, 45, 53, 60, 64],
+            [34, 41, 50, 57, 62],
+            [41, 48, 57, 60, 64],
+            [36, 43, 52, 62, 67]
         ];
+
+        // After Midnight keeps its own original .65 bus level.
+        const COMPOSITION_LEVELS = [1, .77, .34, 1];
+
+        // Lamplight: felt tines with independent harmonic and amplitude decay.
+        // The score has an opening statement, a minor bridge, and a quiet return.
+        const lamplightHarmony = {
+            F:   [41, [53, 57, 60, 64, 67]],
+            CE:  [40, [52, 55, 60, 62, 67]],
+            Dm:  [38, [53, 57, 60, 64, 69]],
+            Bb:  [34, [53, 57, 60, 62, 65]],
+            FA:  [45, [53, 57, 60, 64, 67]],
+            Gm:  [43, [50, 53, 58, 62, 69]],
+            Cs:  [36, [50, 55, 60, 65, 69]],
+            F6:  [41, [53, 57, 60, 62, 67]],
+            AmC: [36, [52, 57, 60, 64, 67]],
+            DmF: [41, [53, 57, 60, 62, 69]],
+            C:   [36, [52, 55, 60, 64, 67]]
+        };
+
+        // Each bar has a deliberate two- or three-note melodic gesture.
+        // Rests and displaced inner notes vary under the recurring motif.
+        const lamplightForm = [
+            ["F",69,72,67], ["CE",67,64], ["Dm",64,69,65], ["Bb",65,62],
+            ["FA",69,72,67], ["Gm",69,65], ["Cs",65,62,60], ["F6",65],
+            ["Dm",69,74,72], ["AmC",72,69], ["Bb",65,69,72], ["FA",72,67],
+            ["Gm",69,74,65], ["DmF",69,65,62], ["Cs",65,62], ["C",64],
+            ["Bb",65,69,65], ["FA",69,72,67], ["Gm",69,65], ["Cs",65,62,60],
+            ["F",69,72,67], ["Dm",64,69], ["Bb",65,62], ["F6",65]
+        ];
+
+        // Quiet Orbit: open fourths/fifths and an A pedal hold together a
+        // five-section drift through Lydian light and relative B minor.
+        const orbitForm = [
+            // pedal, inner constellation, distant reply, length
+            [45, [50,57,64,71], [69,76], 18],
+            [45, [52,59,66,73], [71,78], 21],
+            [45, [49,57,61,68], [69,73], 20],
+            [47, [54,57,62,69], [66,74], 23],
+            [47, [52,59,68,73], [71,76], 20],
+            [47, [50,57,61,66], [69,73], 22],
+            [45, [52,56,61,71], [68,76], 25],
+            [45, [54,61,64,69], [73,76], 19],
+            [45, [50,57,64,68], [69,76], 23],
+            [40, [47,54,61,68], [71,78], 25],
+            [45, [49,57,64,71], [73,76], 22],
+            [47, [50,57,62,69], [66,74], 24],
+            [45, [50,57,64,69], [71,76], 23],
+            [45, [52,57,61,66], [69,73], 18],
+            [45, [50,57,62,69], [69,74], 24]
+        ];
+
+        function compositionPan(context, value) {
+            const node = context.createStereoPanner
+                ? context.createStereoPanner() : context.createGain();
+            if (node.pan) node.pan.value = value;
+            return node;
+        }
+
+        // Separate acoustic spaces, fixed once per audio context. No assets
+        // or repeating music samples, and no new allocation on every visit.
+        function compositionRoom(engine, id, duration, exponent, shade) {
+            const context = engine.context;
+            engine.compositionRooms ??= new Map();
+            if (engine.compositionRooms.has(id)) return engine.compositionRooms.get(id);
+
+            const length = Math.floor(context.sampleRate * duration);
+            const buffer = context.createBuffer(2, length, context.sampleRate);
+            let seed = Math.floor(duration * 104729) >>> 0;
+            const onset = Math.floor(context.sampleRate * .019);
+            for (let channel = 0; channel < 2; channel++) {
+                const samples = buffer.getChannelData(channel);
+                let state = 0;
+                for (let i = onset; i < length; i++) {
+                    seed = (1664525 * seed + 1013904223) >>> 0;
+                    state += ((seed / 2147483648 - 1) - state) * shade;
+                    const x = (i - onset) / (length - onset);
+                    const swell = Math.min(1, x * 35);
+                    samples[i] = state * swell * Math.pow(1 - x, exponent);
+                }
+            }
+
+            engine.compositionRooms.set(id, buffer);
+            return buffer;
+        }
+
+        function mountComposition(engine, id, shape) {
+            const c = engine.context;
+            const input = c.createGain();
+            const tone = c.createBiquadFilter();
+            const clear = c.createBiquadFilter();
+            const dry = c.createGain();
+            const room = c.createConvolver();
+            const wet = c.createGain();
+
+            clear.type = "highpass";
+            clear.frequency.value = shape.highpass;
+            clear.Q.value = .62;
+            tone.type = "lowpass";
+            tone.frequency.value = shape.lowpass;
+            tone.Q.value = .55;
+            dry.gain.value = shape.dry;
+            room.buffer = compositionRoom(engine, id, shape.room, shape.decay, shape.shade);
+            wet.gain.value = shape.wet;
+
+            input.connect(clear);
+            clear.connect(tone);
+            tone.connect(dry);
+            dry.connect(engine.bus);
+            tone.connect(room);
+            room.connect(wet);
+            wet.connect(engine.bus);
+            engine.trackNodes.push(input, clear, tone, dry, room, wet);
+            engine.scene.input = input;
+        }
+
+        function setupLamplight(engine) {
+            mountComposition(engine, "felt", {
+                highpass: 47, lowpass: 2020, dry: .96,
+                room: 2.45, decay: 3.4, shade: .18, wet: .26
+            });
+        }
+
+        function feltTine(engine, midi, when, life, level, pan, touch) {
+            const c = engine.context;
+            const hz = engine.frequency(midi);
+            const voice = c.createOscillator();
+            const tine = c.createOscillator();
+            const tone = c.createGain();
+            const body = c.createGain();
+            const stereo = compositionPan(c, pan);
+            const end = when + life;
+            const attack = .09 + (.06 * (1 - touch));
+
+            voice.type = "sine";
+            voice.frequency.value = hz;
+            tine.type = "sine";
+            tine.frequency.value = hz * 2.006;
+
+            // Tone color blooms with the finger, then darkens before the
+            // key releases. The modulation oscillator is never heard dry.
+            const deviation = hz * (.24 + .8 * touch);
+            tone.gain.setValueAtTime(deviation * .25, when);
+            tone.gain.linearRampToValueAtTime(deviation, when + attack);
+            tone.gain.exponentialRampToValueAtTime(deviation * .22, when + .64);
+            tone.gain.exponentialRampToValueAtTime(.001, end);
+
+            body.gain.setValueAtTime(.0001, when);
+            body.gain.exponentialRampToValueAtTime(level, when + attack);
+            body.gain.exponentialRampToValueAtTime(level * .64, when + .76);
+            body.gain.exponentialRampToValueAtTime(level * .30, when + life * .58);
+            body.gain.exponentialRampToValueAtTime(.0001, end);
+
+            tine.connect(tone);
+            tone.connect(voice.frequency);
+            voice.connect(body);
+            body.connect(stereo);
+            stereo.connect(engine.scene.input);
+
+            let count = 2;
+            for (const oscillator of [voice, tine]) {
+                oscillator.onended = () => {
+                    oscillator.disconnect();
+                    if (--count === 0) {
+                        tone.disconnect();
+                        body.disconnect();
+                        stereo.disconnect();
+                    }
+                };
+                engine.rememberVoice(oscillator);
+                oscillator.start(when);
+                oscillator.stop(end + .02);
+            }
+        }
+
+        function scheduleLamplight(engine, start, step) {
+            const bar = step % lamplightForm.length;
+            const section = Math.floor(bar / 8);
+            const [key, ...line] = lamplightForm[bar];
+            const [bass, inner] = lamplightHarmony[key];
+            const bridge = section === 1;
+            const cadence = bar % 8 === 7;
+            const pulse = (bridge ? .86 : section === 2 ? .99 : .94)
+                * random(.977, 1.023);
+            const stretch = cadence ? 6.7 : 6;
+            const dynamics = (bridge ? 1.05 : section === 2 ? .89 : 1)
+                * (.96 + .055 * Math.sin(step * .60 + .35));
+
+            const note = (pitch, beat, life, level, pan, touch = .45) =>
+                feltTine(engine, pitch, start + beat * pulse, life,
+                    level * dynamics * random(.947, 1.053), pan, touch);
+
+            // Left hand, asymmetric rests, then a soft single-line answer.
+            note(bass, 0, cadence ? 7.1 : 6.1, .153, -.075, .36);
+            if (bar % 4 === 1 || bridge && bar % 3 === 1) {
+                note(bass + 7, 3.32, 3.5, .067, -.10, .31);
+            }
+
+            const hold = cadence ? 7 : 5.8;
+            for (const [i, pitch] of inner.slice(0, 3).entries()) {
+                const entry = cadence ? .17 + i * .12 :
+                    .19 + [0, .13, .32][i] + random(0, .105);
+                note(pitch, entry, hold - i * .32, .068 - i * .007,
+                    [-.22, .10, .26][i], .38);
+            }
+
+            if (!cadence && (bar % 4 !== 2 || Math.random() > .52)) {
+                const offbeats = bridge ? [1.73, 2.58, 4.38] : [1.42, 3.18, 4.58];
+                const fingers = bar % 2 ? [1, 3, 2] : [2, 1, 4];
+                for (let i = 0; i < offbeats.length; i++) {
+                    if (i === 2 && Math.random() > .52) break;
+                    note(inner[fingers[i]], offbeats[i] + random(-.09, .09),
+                        3.5 + i * .35, i === 0 ? .047 : .039,
+                        i % 2 ? -.16 : .18, .43);
+                }
+            }
+
+            const motifBeats = cadence ? [2.83] : bar % 2 ? [1.09, 3.83, 4.8] : [1.97, 3.09, 4.91];
+            for (let i = 0; i < line.length; i++) {
+                note(line[i], motifBeats[i] + random(-.075, .075),
+                    cadence ? 5.2 : 3.8 + (i === line.length - 1 ? .85 : 0),
+                    i === 0 ? .082 : .061, .12 + i * .06,
+                    i === 0 ? .42 : .32);
+            }
+
+            return pulse * stretch;
+        }
+
+        function setupQuietOrbit(engine) {
+            mountComposition(engine, "orbital", {
+                highpass: 44, lowpass: 1420, dry: .78,
+                room: 6.25, decay: 2.55, shade: .095, wet: .37
+            });
+        }
+
+        // Inharmonic sinusoidal partials are born at very different times,
+        // like a rotating field rather than a chord struck with one envelope.
+        function orbitalVoice(engine, midi, when, life, level, pan, role, direction) {
+            const c = engine.context;
+            const hz = engine.frequency(midi);
+            const stereo = compositionPan(c, pan);
+            const pedal = role === 0;
+            const glint = role === 2;
+            const end = when + life;
+            const partials = pedal ? [1, 2.003] : glint ? [1, 2.011] : [1, 2.006, 3.008];
+            const weights = pedal ? [.79, .21] : glint ? [.88, .12] : [.59, .30, .11];
+            stereo.connect(engine.scene.input);
+            if (stereo.pan) {
+                const drift = pedal ? .042 : glint ? .20 : .31;
+                stereo.pan.setValueAtTime(pan, when);
+                stereo.pan.linearRampToValueAtTime(clamp(pan + drift * direction, -.78, .78), when + life * .51);
+                stereo.pan.linearRampToValueAtTime(pan * .48, end);
+            }
+
+            let remaining = partials.length;
+            for (let i = 0; i < partials.length; i++) {
+                const oscillator = c.createOscillator();
+                const amp = c.createGain();
+                const late = i * (glint ? .63 : 1.15);
+                const entry = when + late;
+                const f = hz * partials[i];
+                const peak = level * weights[i];
+                const apex = (pedal ? .30 : glint ? .28 : .36) + i * .07;
+
+                oscillator.type = "sine";
+                oscillator.frequency.setValueAtTime(f, entry);
+                oscillator.frequency.linearRampToValueAtTime(
+                    f * (1 + direction * (pedal ? .00034 : .00105)), when + life * .54
+                );
+                oscillator.frequency.linearRampToValueAtTime(f * (1 - direction * .00064), end);
+
+                amp.gain.setValueAtTime(0, entry);
+                amp.gain.linearRampToValueAtTime(peak * .14, when + life * (.115 + .043 * i));
+                amp.gain.linearRampToValueAtTime(peak, when + life * apex);
+                amp.gain.linearRampToValueAtTime(peak * (i === 0 ? .68 : .54), when + life * .72);
+                amp.gain.linearRampToValueAtTime(peak * .16, when + life * .91);
+                amp.gain.linearRampToValueAtTime(0, end);
+
+                oscillator.connect(amp);
+                amp.connect(stereo);
+                oscillator.onended = () => {
+                    oscillator.disconnect();
+                    amp.disconnect();
+                    if (--remaining === 0) stereo.disconnect();
+                };
+                engine.rememberVoice(oscillator);
+                oscillator.start(entry);
+                oscillator.stop(end + .04);
+            }
+        }
+
+        function scheduleQuietOrbit(engine, start, step) {
+            const frame = step % orbitForm.length;
+            const [pedal, stars, reply, seconds] = orbitForm[frame];
+            const interval = seconds + random(-1.4, 1.8);
+            const direction = step % 2 ? -1 : 1;
+            const swell = .93 + .14 * Math.sin((frame / orbitForm.length) * Math.PI);
+            const opening = step === 0;
+
+            orbitalVoice(engine, pedal, start, interval + 10.1,
+                .168 * swell, -.055, 0, direction);
+
+            orbitalVoice(engine, stars[0], start + (opening ? .68 : random(1.0, 2.3)),
+                interval + 8.6, .141 * swell, -.29, 1, direction);
+            orbitalVoice(engine, stars[1], start + random(3.4, 5.4),
+                interval + 9.8, .119 * swell, .27, 1, -direction);
+
+            const halo = frame % 3 === 2 ? stars[3] : stars[2];
+            orbitalVoice(engine, halo, start + interval * .39,
+                interval * .81 + 7.9, .083 * swell, direction * .39, 1, -direction);
+
+            // The high reply carries across two scene boundaries. Only one
+            // in a group of three is duplicated; space is part of the score.
+            orbitalVoice(engine, reply[step % 2], start + interval * random(.55, .66),
+                interval * .64 + 6.3, .056 * swell, -direction * .46, 2, direction);
+            if (frame % 3 === 1) {
+                orbitalVoice(engine, stars[3], start + interval * .78,
+                    interval * .65 + 7.5, .051 * swell, direction * .51, 2, -direction);
+            }
+            return interval;
+        }
+
+
+        // Window Rain: one continuous made-in-browser weather layer, a few
+        // close drops behind glass, and long gaps between the felt-like chords.
+        function setupWindowRain(engine) {
+            const c = engine.context;
+            const scene = engine.scene;
+            const makeFilter = (type, hz) => {
+                const f = c.createBiquadFilter();
+                f.type = type;
+                f.frequency.value = hz;
+                f.Q.value = .55;
+                return f;
+            };
+            const connected = (a, b) => { a.connect(b); return b; };
+            const rate = 16000;
+
+            const airHP = makeFilter("highpass", 100);
+            const airLP = makeFilter("lowpass", 2260);
+            const airLevel = c.createGain();
+            airLevel.gain.value = .36;
+            connected(connected(connected(airHP, airLP), airLevel), engine.bus);
+            scene.rainBed = airHP;
+
+            const glass = makeFilter("lowpass", 1480);
+            const glassHP = makeFilter("highpass", 174);
+            connected(connected(glassHP, glass), engine.bus);
+            scene.rainGlass = glassHP;
+
+            const notes = makeFilter("lowpass", 670);
+            notes.connect(engine.bus);
+            const room = c.createConvolver();
+            const roomRate = c.sampleRate;
+            const roomFrames = Math.floor(roomRate * 3.15);
+            const impulse = c.createBuffer(2, roomFrames, roomRate);
+            for (let ch = 0; ch < 2; ch++) {
+                const ir = impulse.getChannelData(ch);
+                const pre = Math.floor(roomRate * (.024 + ch * .005));
+                let dust = 0;
+                for (let i = pre; i < ir.length; i++) {
+                    const x = (i - pre) / (ir.length - pre);
+                    dust = .68 * dust + .32 * (Math.random() * 2 - 1);
+                    ir[i] = dust * Math.min(1, x * 40) * Math.pow(1 - x, 3.8);
+                }
+            }
+            room.buffer = impulse;
+            const wet = c.createGain();
+            wet.gain.value = .26;
+            connected(connected(connected(notes, room), wet), engine.bus);
+            scene.rainNotes = notes;
+
+            // Short, generated kernels are only used as variably pitched
+            // single drops. No source in this score ever loops.
+            scene.rainTaps = [.15, .20, .29].map((length, index) => {
+                const b = c.createBuffer(1, Math.ceil(rate * length), rate);
+                const wave = b.getChannelData(0);
+                let shade = 0;
+                const f = [365, 435, 295][index];
+                for (let i = 0; i < wave.length; i++) {
+                    const t = i / rate;
+                    const x = i / (wave.length - 1);
+                    const attack = Math.min(1, t / .016);
+                    const rise = attack * attack * (3 - 2 * attack);
+                    shade += .23 * (Math.random() * 2 - 1 - shade);
+                    const membrane = Math.sin(2 * Math.PI * f * t) * Math.exp(-t * 29);
+                    wave[i] = (.78 * shade + .19 * membrane) * rise * Math.pow(1 - x, 3.4);
+                }
+                return b;
+            });
+
+            scene.rainRate = rate;
+            scene.rainPhase = [
+                Math.random() * 2 * Math.PI,
+                Math.random() * 2 * Math.PI,
+                Math.random() * 2 * Math.PI
+            ];
+            scene.rainEpoch = null;
+            scene.rainPhraseAt = null;
+            scene.rainChord = 0;
+            engine.trackNodes.push(airHP, airLP, airLevel, glassHP, glass, notes, room, wet);
+        }
+
+        function scheduleWindowRain(engine, start, step) {
+            const c = engine.context;
+            const s = engine.scene;
+            const rand = (a, b) => a + Math.random() * (b - a);
+            const rate = s.rainRate;
+            // Each buffer lasts one musical scheduling step plus an equal-power
+            // overlap. Long intensity curves span many buffers without resets.
+            const interval = rand(6.6, 8.1);
+            const overlap = 1.28;
+            const length = Math.ceil((interval + overlap) * rate);
+            const weather = c.createBuffer(2, length, rate);
+            const left = weather.getChannelData(0);
+            const right = weather.getChannelData(1);
+            const fresh = s.rainEpoch === null;
+            if (fresh) {
+                s.rainEpoch = start;
+                s.rainPhraseAt = start + rand(4.5, 8);
+            }
+            const origin = start - s.rainEpoch;
+            const intensity = t => .81
+                + .15 * Math.sin(s.rainPhase[0] + t * 2 * Math.PI / 143)
+                + .10 * Math.sin(s.rainPhase[1] + t * 2 * Math.PI / 223)
+                + .055 * Math.sin(s.rainPhase[2] + t * 2 * Math.PI / 31);
+
+            let mid = 0, low = 0, wispsL = 0, wispsR = 0, woolL = 0, woolR = 0;
+            let density = 0, target = 0;
+            for (let i = 0; i < length; i++) {
+                const t = i / rate;
+                if ((i & 127) === 0) {
+                    density = intensity(origin + t);
+                    target = intensity(origin + t + 128 / rate);
+                }
+                const storm = density + (target - density) * (i & 127) / 128;
+                const inFade = i === 0 ? 0 : Math.min(1, t / overlap);
+                const outFade = i === length - 1 ? 0 : Math.min(1, (length - 1 - i) / (rate * overlap));
+                const edge = inFade === 1 && outFade === 1
+                    ? 1 : Math.sin(Math.PI * .5 * Math.min(inFade, outFade));
+
+                mid += .44 * (Math.random() * 2 - 1 - mid);
+                low += .105 * (mid - low);
+                wispsL += .36 * (Math.random() * 2 - 1 - wispsL);
+                wispsR += .36 * (Math.random() * 2 - 1 - wispsR);
+                woolL += .094 * (wispsL - woolL);
+                woolR += .094 * (wispsR - woolR);
+                const sheet = .67 * (mid - low) + .39 * low;
+                const gain = .445 * storm * edge;
+                left[i] = gain * Math.tanh(1.65 * (sheet * .74 + .51 * (wispsL - woolL) + .19 * woolL));
+                right[i] = gain * Math.tanh(1.65 * (sheet * .74 + .51 * (wispsR - woolR) + .19 * woolR));
+            }
+
+            const drizzle = c.createBufferSource();
+            drizzle.buffer = weather;
+            drizzle.connect(s.rainBed);
+            drizzle.onended = () => drizzle.disconnect();
+            engine.rememberVoice(drizzle);
+            drizzle.start(start);
+
+            // Sparse glass taps with an irregular renewal process, not a beat.
+            const tap = (at, amount) => {
+                const source = c.createBufferSource();
+                const gain = c.createGain();
+                const pan = c.createStereoPanner ? c.createStereoPanner() : c.createGain();
+                source.buffer = s.rainTaps[Math.floor(Math.random() * s.rainTaps.length)];
+                source.playbackRate.value = rand(.74, 1.20);
+                if (pan.pan) pan.pan.value = rand(-.76, .76);
+                gain.gain.value = amount;
+                source.connect(gain);
+                gain.connect(pan);
+                pan.connect(s.rainGlass);
+                source.onended = () => {
+                    source.disconnect();
+                    gain.disconnect();
+                    pan.disconnect();
+                };
+                engine.rememberVoice(source);
+                source.start(at);
+            };
+            const currentRain = intensity(origin + interval * .5);
+            let gap = rand(.48, 1.66);
+            let drops = 0;
+            while (gap < interval && drops < 10) {
+                tap(start + gap, rand(.023, .074) * currentRain);
+                if (gap + .30 < interval && drops < 9 && Math.random() < .18) {
+                    tap(start + gap + rand(.15, .30), rand(.014, .037) * currentRain);
+                    drops += 1;
+                }
+                drops += 1;
+                gap += (.32 - Math.log(Math.max(.001, 1 - Math.random())) * .92)
+                    / (.67 + .59 * currentRain);
+            }
+
+            // Warm E-flat/f-minor voicings deliberately leave negative space
+            // between phrases. An unpitched weather bed survives each rest.
+            if (s.rainPhraseAt < start) s.rainPhraseAt = start + rand(.35, 1.25);
+            if (s.rainPhraseAt < start + interval) {
+                const voicings = [
+                    [39, 46, 55], [41, 48, 56], [44, 51, 60],
+                    [46, 53, 60], [39, 51, 58], [44, 51, 58]
+                ];
+                const routes = [[1, 2, 5], [2, 3, 5], [0, 3, 4], [0, 1, 4], [1, 2, 5], [0, 1, 4]];
+                const first = s.rainPhraseAt;
+                const body = rand(26, 34);
+                const chord = voicings[s.rainChord];
+                // Some passing phrases are deliberately just open fifths.
+                const thin = s.rainChord !== 0 && Math.random() < .32;
+                const voiceCount = thin ? 2 : chord.length;
+                for (let i = 0; i < voiceCount; i++) {
+                    const when = first + i * rand(1.4, 2.8);
+                    const attack = rand(5.2, 9.0);
+                    const life = body - i * .65;
+                    const peak = [.054, .034, .024][i] * rand(.88, 1.06);
+                    const amp = c.createGain();
+                    const stereo = c.createStereoPanner ? c.createStereoPanner() : c.createGain();
+                    if (stereo.pan) stereo.pan.value = i === 0 ? rand(-.12, .12) : rand(-.46, .46);
+                    amp.connect(stereo);
+                    stereo.connect(s.rainNotes);
+                    amp.gain.setValueAtTime(0, when);
+                    amp.gain.linearRampToValueAtTime(peak * .22, when + attack * .38);
+                    amp.gain.linearRampToValueAtTime(peak, when + attack);
+                    amp.gain.linearRampToValueAtTime(peak * .68, when + life * .57);
+                    amp.gain.linearRampToValueAtTime(peak * .11, when + life - 2.8);
+                    amp.gain.linearRampToValueAtTime(0, when + life);
+                    const hz = 440 * Math.pow(2, (chord[i] - 69) / 12);
+                    let remaining = 2;
+                    for (let layer = 0; layer < 2; layer++) {
+                        const osc = c.createOscillator();
+                        const level = c.createGain();
+                        osc.type = "sine";
+                        osc.frequency.value = hz * (layer === 0 ? 1 : 2);
+                        osc.detune.value = layer === 0 ? 0 : rand(-1.1, 1.1);
+                        level.gain.value = layer === 0 ? .90 : .13;
+                        osc.connect(level);
+                        level.connect(amp);
+                        osc.onended = () => {
+                            osc.disconnect();
+                            level.disconnect();
+                            if (--remaining === 0) {
+                                amp.disconnect();
+                                stereo.disconnect();
+                            }
+                        };
+                        engine.rememberVoice(osc);
+                        osc.start(when);
+                        osc.stop(when + life + .05);
+                    }
+                }
+                const options = routes[s.rainChord];
+                s.rainChord = options[Math.floor(Math.random() * options.length)];
+                s.rainPhraseAt = first + rand(51, 79);
+            }
+
+            return interval;
+        }
 
         class AmbientEngine {
             constructor() {
@@ -4843,7 +5356,9 @@
 
                 this.trackIndex = 0;
                 this.activeTrack = 0;
-                this.chords = AMBIENT_SCORES[0].chords;
+                this.chords = MIDNIGHT_CHORDS;
+                this.trackStep = 0;
+                this.scene = null;
                 this.trackNodes = [];
                 this.voices = new Set();
                 this.impulse = null;
@@ -4926,7 +5441,8 @@
             activateTrack(fadeIn) {
                 this.disposeTrackGraph();
                 this.activeTrack = this.trackIndex;
-                this.chords = AMBIENT_SCORES[this.activeTrack].chords;
+                this.scene = {};
+                this.trackStep = 0;
                 this.chordIndex = 0;
                 this.transition = null;
 
@@ -4939,6 +5455,11 @@
                 compressor.ratio.value = 4;
                 compressor.attack.value = .04;
                 compressor.release.value = .45;
+
+                if (this.activeTrack !== 0) {
+                    this.activateComposition(context, compressor, fadeIn);
+                    return;
+                }
 
                 this.bus = context.createGain();
                 this.bus.gain.value = .65;
@@ -5009,6 +5530,23 @@
                 if (fadeIn) this.fadeTrack(1, .42);
             }
 
+            activateComposition(context, compressor, fadeIn) {
+                this.bus = context.createGain();
+                this.bus.gain.value = COMPOSITION_LEVELS[this.activeTrack];
+                this.bus.connect(compressor);
+                this.trackOutput = context.createGain();
+                this.trackOutput.gain.value = fadeIn ? 0 : 1;
+                this.fade = null;
+                compressor.connect(this.trackOutput);
+                this.trackOutput.connect(this.master);
+                this.trackNodes = [this.bus, compressor, this.trackOutput];
+
+                const mount = [null, setupLamplight, setupQuietOrbit, setupWindowRain];
+                mount[this.activeTrack](this);
+                this.nextChordTime = context.currentTime + .08;
+                if (fadeIn) this.fadeTrack(1, .42);
+            }
+
             fadeTrack(to, duration) {
                 const now = this.context.currentTime;
                 const f = this.fade;
@@ -5028,7 +5566,7 @@
                 voice.onended = () => {
                     if (!this.voices.delete(voice)) return;
                     voice.onended = null;
-                    cleanUp();
+                    cleanUp?.();
                 };
             }
 
@@ -5044,7 +5582,7 @@
 
             switchTrack(delta) {
                 if (delta !== 1 && delta !== -1) return;
-                const count = AMBIENT_SCORES.length;
+                const count = COMPOSITION_LEVELS.length;
                 this.trackIndex = (this.trackIndex + delta + count) % count;
                 if (!this.playing) return;
                 this.schedule();
@@ -5273,11 +5811,7 @@
                     chord[3] + 12,
                     chord[4],
                     chord[4] + 12
-                ].map(midi => {
-                    const ceiling = AMBIENT_SCORES[this.activeTrack].bellCeiling;
-                    // Octave-fold bright notes; leave the chord tones unchanged.
-                    return midi > ceiling ? midi - 12 : midi;
-                });
+                ];
 
                 this.createBell(
                     melody[
@@ -5322,9 +5856,18 @@
                 }
 
                 while (this.nextChordTime < now + 2) {
-                    this.scheduleChord(this.nextChordTime);
-
-                    this.nextChordTime += AMBIENT_SCORES[this.activeTrack].seconds;
+                    const start = this.nextChordTime;
+                    if (this.activeTrack === 0) {
+                        this.scheduleChord(start);
+                        this.nextChordTime += 9.6;
+                    } else {
+                        const compose = [null, scheduleLamplight, scheduleQuietOrbit, scheduleWindowRain];
+                        const interval = compose[this.activeTrack](this, start, this.trackStep++);
+                        if (!Number.isFinite(interval) || interval <= 0) {
+                            throw new Error("Invalid composition interval");
+                        }
+                        this.nextChordTime += interval;
+                    }
                 }
             }
 
