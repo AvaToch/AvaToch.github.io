@@ -1540,8 +1540,46 @@
             height: 17px;
         }
 
+        .track-switcher {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            width: 190px;
+            min-width: 0;
+        }
+
+        .track-step {
+            display: grid;
+            place-items: center;
+            width: 30px;
+            height: 36px;
+            flex: none;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            color: var(--secondary);
+            transition: color .2s, background-color .2s, border-color .2s;
+        }
+
+        .track-step:hover,
+        .track-step:focus-visible {
+            color: var(--text);
+            background: var(--surface);
+            border-color: var(--border);
+        }
+
+        .track-step:focus-visible {
+            outline: 1px solid var(--text);
+            outline-offset: -2px;
+        }
+
+        .track-step:active { background: var(--border); }
+
+        .track-step .icon { width: 14px; height: 14px; }
+
         .track-info {
             display: flex;
+            flex: 0 1 124px;
+            min-width: 0;
             flex-direction: column;
             gap: 4px;
         }
@@ -1550,14 +1588,33 @@
             font-size: 12px;
             font-weight: 550;
             white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-meta {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            min-width: 0;
+        }
+
+        .track-type,
+        .track-position {
+            font: 9px var(--mono);
+            color: var(--secondary);
+            white-space: nowrap;
         }
 
         .track-type {
-            font: 9px var(--mono);
-            color: var(--muted);
-            letter-spacing: .5px;
-            white-space: nowrap;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
+
+        .track-position { flex: none; }
+
+        .track-type-short { display: none; }
 
         /* Fixed geometry, GPU-only animation */
 
@@ -2091,6 +2148,34 @@
                 font-size: 10px;
                 letter-spacing: 2px;
             }
+        }
+
+        @media (max-width: 470px) {
+            .player {
+                gap: 6px;
+                padding: 8px;
+                width: max-content;
+            }
+
+            .track-switcher { width: 170px; gap: 2px; }
+
+            .track-step { width: 28px; height: 36px; }
+
+            .track-info { flex-basis: 110px; gap: 3px; }
+
+            .track-name { font-size: clamp(10px, 3.45vw, 12px); }
+
+            .track-type-full { display: none; }
+
+            .track-type-short { display: inline; }
+
+            .equalizer { width: 19px; gap: 1px; }
+
+            .player-divider { display: none; }
+
+            .volume-control { gap: 4px; flex: none; }
+
+            .volume { width: 36px; }
         }
 
         @media (pointer: coarse) {
@@ -3163,16 +3248,29 @@
 
         </button>
 
-        <div class="track-info">
+        <div class="track-switcher" role="group" id="trackSwitcher" aria-label="Track navigation">
+            <button type="button" class="track-step" id="previousTrack" aria-label="Previous track" title="Previous track">
+                <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="m10 4-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
 
-            <span class="track-name">
-                After Midnight
-            </span>
+            <div class="track-info">
+                <span class="track-name" id="trackName" aria-live="polite" aria-atomic="true">After Midnight</span>
+                <div class="track-meta">
+                    <span class="track-type" id="trackType">
+                        <span id="trackTypeFull" class="track-type-full">GENERATIVE AMBIENT</span>
+                        <span id="trackTypeShort" class="track-type-short">AMBIENT</span>
+                    </span>
+                    <span class="track-position" id="trackPosition" aria-hidden="true">1/4</span>
+                </div>
+            </div>
 
-            <span class="track-type" id="trackType">
-                GENERATIVE AMBIENT
-            </span>
-
+            <button type="button" class="track-step" id="nextTrack" aria-label="Next track" title="Next track">
+                <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="m6 4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
         </div>
 
         <div class="equalizer"
@@ -3350,6 +3448,14 @@
                 unmute: "Unmute",
                 volume: "Volume",
 
+                playerLabel: "Ambient audio player",
+                trackNavigation: "Track navigation",
+                previousTrack: "Previous track",
+                nextTrack: "Next track",
+                trackNames: ["After Midnight", "Lamplight", "Quiet Orbit", "Window Rain"],
+                trackGenre: "GENERATIVE AMBIENT",
+                trackGenreShort: "AMBIENT",
+                audioUnavailableShort: "NO AUDIO",
                 audioUnavailable: "AUDIO UNAVAILABLE"
             },
 
@@ -3400,6 +3506,14 @@
                 unmute: "Включить звук",
                 volume: "Громкость",
 
+                playerLabel: "Плеер эмбиента",
+                trackNavigation: "Переключение треков",
+                previousTrack: "Предыдущий трек",
+                nextTrack: "Следующий трек",
+                trackNames: ["After Midnight", "Ламповый свет", "Тихая орбита", "Дождь за окном"],
+                trackGenre: "ГЕНЕРАТИВНЫЙ ЭМБИЕНТ",
+                trackGenreShort: "ЭМБИЕНТ",
+                audioUnavailableShort: "НЕТ ЗВУКА",
                 audioUnavailable: "ЗВУК НЕДОСТУПЕН"
             }
         };
@@ -4659,6 +4773,57 @@
            Web Audio API
         ======================================== */
 
+        // MIDI scores only: every track uses the same pad, bell, and effects.
+        const AMBIENT_SCORES = [
+            {
+                // After Midnight: the original voicings and cadence.
+                seconds: 9.6,
+                bellCeiling: 127,
+                chords: [
+                    [38, 45, 53, 60, 64],
+                    [34, 41, 50, 57, 62],
+                    [41, 48, 57, 60, 64],
+                    [36, 43, 52, 62, 67]
+                ]
+            },
+            {
+                // Lamplight: E-flat major, warm sixths and guided bass.
+                // Eb6, Cm7, Abmaj7, Bb6.
+                seconds: 10.8,
+                bellCeiling: 72,
+                chords: [
+                    [39, 46, 55, 60, 63],
+                    [36, 43, 51, 58, 63],
+                    [44, 51, 55, 60, 63],
+                    [34, 41, 50, 55, 62]
+                ]
+            },
+            {
+                // Quiet Orbit: E minor, a B3 pedal and widely voiced chords.
+                // Em(add9), Gmaj7, Cmaj7, D6/9.
+                seconds: 12.6,
+                bellCeiling: 76,
+                chords: [
+                    [40, 47, 55, 59, 66],
+                    [43, 50, 54, 59, 67],
+                    [36, 43, 52, 59, 64],
+                    [38, 45, 54, 59, 64]
+                ]
+            },
+            {
+                // Window Rain: C minor, a closer register and gentle motion.
+                // Cm, Ab, Fm, Bb.
+                seconds: 8.7,
+                bellCeiling: 67,
+                chords: [
+                    [36, 43, 51, 55, 60],
+                    [44, 51, 56, 60, 63],
+                    [41, 48, 53, 56, 60],
+                    [34, 41, 50, 53, 62]
+                ]
+            }
+        ];
+
         class AmbientEngine {
             constructor() {
                 this.context = null;
@@ -4676,12 +4841,15 @@
                 this.nextChordTime = 0;
                 this.scheduler = null;
 
-                this.chords = [
-                    [38, 45, 53, 60, 64],
-                    [34, 41, 50, 57, 62],
-                    [41, 48, 57, 60, 64],
-                    [36, 43, 52, 62, 67]
-                ];
+                this.trackIndex = 0;
+                this.activeTrack = 0;
+                this.chords = AMBIENT_SCORES[0].chords;
+                this.trackNodes = [];
+                this.voices = new Set();
+                this.impulse = null;
+                this.atmosphereBuffer = null;
+                this.transition = null;
+                this.fade = null;
             }
 
             frequency(midi) {
@@ -4748,6 +4916,21 @@
                 this.analyser.minDecibels = -95;
                 this.analyser.maxDecibels = -25;
 
+                this.master.connect(this.analyser);
+                this.analyser.connect(context.destination);
+
+                this.activateTrack(false);
+                this.initialized = true;
+            }
+
+            activateTrack(fadeIn) {
+                this.disposeTrackGraph();
+                this.activeTrack = this.trackIndex;
+                this.chords = AMBIENT_SCORES[this.activeTrack].chords;
+                this.chordIndex = 0;
+                this.transition = null;
+
+                const context = this.context;
                 const compressor =
                     context.createDynamicsCompressor();
 
@@ -4772,7 +4955,9 @@
                 // Stereo reverb
 
                 this.reverb = context.createConvolver();
-                this.reverb.buffer = this.createImpulse();
+                // One original, generated impulse per context, not per switch.
+                this.impulse ??= this.createImpulse();
+                this.reverb.buffer = this.impulse;
 
                 const reverbGain = context.createGain();
 
@@ -4809,16 +4994,76 @@
                 delayFilter.connect(delayGain);
                 delayGain.connect(compressor);
 
-                compressor.connect(this.master);
-                this.master.connect(this.analyser);
-                this.analyser.connect(context.destination);
+                // Unity for the initial original; dip only for a track change.
+                this.trackOutput = context.createGain();
+                this.trackOutput.gain.value = fadeIn ? 0 : 1;
+                this.fade = null;
+                compressor.connect(this.trackOutput);
+                this.trackOutput.connect(this.master);
+                this.trackNodes = [this.bus, lowpass, compressor, this.reverb,
+                    reverbGain, this.delay, delayFilter, feedback, delayGain,
+                    this.trackOutput];
 
                 this.createAtmosphere();
+                this.nextChordTime = context.currentTime + .08;
+                if (fadeIn) this.fadeTrack(1, .42);
+            }
 
-                this.nextChordTime =
-                    context.currentTime + .08;
+            fadeTrack(to, duration) {
+                const now = this.context.currentTime;
+                const f = this.fade;
+                const gain = this.trackOutput.gain;
+                const from = !f ? gain.value : f.to + (f.from - f.to) *
+                    Math.max(0, Math.min(1, (f.end - now) / (f.end - f.start)));
+                gain.cancelScheduledValues(now);
+                gain.setValueAtTime(from, now);
+                gain.linearRampToValueAtTime(to, now + duration);
+                this.fade = { from, to, start: now, end: now + duration };
+                return this.fade.end;
+            }
 
-                this.initialized = true;
+            rememberVoice(voice) {
+                const cleanUp = voice.onended;
+                this.voices.add(voice);
+                voice.onended = () => {
+                    if (!this.voices.delete(voice)) return;
+                    voice.onended = null;
+                    cleanUp();
+                };
+            }
+
+            disposeTrackGraph() {
+                // Cut old reverb and the feedback path at the bottom of the dip.
+                for (const node of this.trackNodes) node.disconnect();
+                this.trackNodes.length = 0;
+                for (const voice of this.voices) {
+                    try { voice.stop(0); } catch { /* Already ended. */ }
+                    voice.onended?.();
+                }
+            }
+
+            switchTrack(delta) {
+                if (delta !== 1 && delta !== -1) return;
+                const count = AMBIENT_SCORES.length;
+                this.trackIndex = (this.trackIndex + delta + count) % count;
+                if (!this.playing) return;
+                this.schedule();
+                this.armScheduler();
+            }
+
+            armScheduler() {
+                clearTimeout(this.scheduler);
+                this.scheduler = null;
+                if (!this.playing) return;
+
+                // Replace, rather than add, the regular look-ahead timer.
+                const delay = this.transition === null || this.context.state !== "running"
+                    ? 750
+                    : Math.max(12, (this.transition - this.context.currentTime) * 1000 + 12);
+                this.scheduler = setTimeout(() => {
+                    this.schedule();
+                    this.armScheduler();
+                }, delay);
             }
 
             createAtmosphere() {
@@ -4827,13 +5072,13 @@
                 const duration = 8;
                 const length = context.sampleRate * duration;
 
-                const buffer = context.createBuffer(
+                const buffer = this.atmosphereBuffer || context.createBuffer(
                     2,
                     length,
                     context.sampleRate
                 );
 
-                for (let channel = 0; channel < 2; channel++) {
+                for (let channel = 0; !this.atmosphereBuffer && channel < 2; channel++) {
                     const data = buffer.getChannelData(channel);
 
                     let last = 0;
@@ -4853,6 +5098,7 @@
                     }
                 }
 
+                this.atmosphereBuffer = buffer;
                 const source = context.createBufferSource();
 
                 source.buffer = buffer;
@@ -4871,6 +5117,12 @@
                 filter.connect(gain);
                 gain.connect(this.bus);
 
+                source.onended = () => {
+                    source.disconnect();
+                    filter.disconnect();
+                    gain.disconnect();
+                };
+                this.rememberVoice(source);
                 source.start();
             }
 
@@ -4948,6 +5200,7 @@
                             panner.disconnect();
                         }
                     };
+                    this.rememberVoice(oscillator);
                 }
             }
 
@@ -4999,6 +5252,7 @@
                     envelope.disconnect();
                     panner.disconnect();
                 };
+                this.rememberVoice(oscillator);
             }
 
             scheduleChord(start) {
@@ -5019,7 +5273,11 @@
                     chord[3] + 12,
                     chord[4],
                     chord[4] + 12
-                ];
+                ].map(midi => {
+                    const ceiling = AMBIENT_SCORES[this.activeTrack].bellCeiling;
+                    // Octave-fold bright notes; leave the chord tones unchanged.
+                    return midi > ceiling ? midi - 12 : midi;
+                });
 
                 this.createBell(
                     melody[
@@ -5049,6 +5307,16 @@
 
                 const now = this.context.currentTime;
 
+                if (this.trackIndex === this.activeTrack && this.transition !== null) {
+                    // A quick return to the same track resumes its current phrase.
+                    this.transition = null;
+                    this.fadeTrack(1, .18);
+                } else if (this.trackIndex !== this.activeTrack) {
+                    if (this.transition === null) this.transition = this.fadeTrack(0, .22);
+                    if (now < this.transition) return;
+                    this.activateTrack(true);
+                }
+
                 if (this.nextChordTime < now - .5) {
                     this.nextChordTime = now + .05;
                 }
@@ -5056,7 +5324,7 @@
                 while (this.nextChordTime < now + 2) {
                     this.scheduleChord(this.nextChordTime);
 
-                    this.nextChordTime += 9.6;
+                    this.nextChordTime += AMBIENT_SCORES[this.activeTrack].seconds;
                 }
             }
 
@@ -5080,7 +5348,12 @@
             async play() {
                 this.initialize();
 
+                // A selection made while paused doesn't start or schedule audio.
+                if (this.trackIndex !== this.activeTrack || this.transition !== null) {
+                    this.activateTrack(true);
+                }
                 await this.context.resume();
+                if (this.trackIndex !== this.activeTrack) this.activateTrack(true);
 
                 this.playing = true;
 
@@ -5090,11 +5363,7 @@
 
                 this.schedule();
 
-                clearInterval(this.scheduler);
-
-                this.scheduler = setInterval(() => {
-                    this.schedule();
-                }, 750);
+                this.armScheduler();
             }
 
             async pause() {
@@ -5102,7 +5371,8 @@
 
                 this.playing = false;
 
-                clearInterval(this.scheduler);
+                clearTimeout(this.scheduler);
+                this.scheduler = null;
 
                 await this.context.suspend();
             }
@@ -5113,6 +5383,11 @@
         ======================================== */
 
         const ambient = new AmbientEngine();
+
+        const trackName = $("#trackName");
+        const trackPosition = $("#trackPosition");
+        const previousTrack = $("#previousTrack");
+        const nextTrack = $("#nextTrack");
 
         const playButton = $("#playButton");
         const playIcon = $("#playIcon");
@@ -5298,9 +5573,21 @@
                 `${volumeValue}%`
             );
 
-            $("#trackType").textContent = audioFailed
-                ? t.audioUnavailable
-                : "GENERATIVE AMBIENT";
+            $("#player").setAttribute("aria-label", t.playerLabel);
+            $("#trackSwitcher").setAttribute("aria-label", t.trackNavigation);
+            previousTrack.setAttribute("aria-label", t.previousTrack);
+            previousTrack.title = t.previousTrack;
+            nextTrack.setAttribute("aria-label", t.nextTrack);
+            nextTrack.title = t.nextTrack;
+
+            const index = Number.isInteger(ambient.trackIndex) ? ambient.trackIndex : 0;
+            const name = t.trackNames[index] ?? t.trackNames[0];
+            if (trackName.textContent !== name) trackName.textContent = name;
+            trackName.title = name;
+            trackPosition.textContent = (index + 1) + "/" + t.trackNames.length;
+
+            $("#trackTypeFull").textContent = audioFailed ? t.audioUnavailable : t.trackGenre;
+            $("#trackTypeShort").textContent = audioFailed ? t.audioUnavailableShort : t.trackGenreShort;
 
             if (silent || !ambient.playing) {
                 resetVisualizer();
@@ -5338,6 +5625,16 @@
                 updatePlayerUI();
             }
         }
+
+        previousTrack.addEventListener("click", () => {
+            ambient.switchTrack(-1);
+            updatePlayerUI();
+        });
+
+        nextTrack.addEventListener("click", () => {
+            ambient.switchTrack(1);
+            updatePlayerUI();
+        });
 
         playButton.addEventListener("click", toggleAudio);
 
